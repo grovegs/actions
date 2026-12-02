@@ -559,6 +559,40 @@ jobs:
               with:
                   path: sandbox/UnityApplication/Packages/com.test.package
 
+            - name: 🔎 Check Package Skills
+              uses: ./.github/actions/check-package-skills
+              with:
+                  project: sandbox/UnityApplication
+                  skills: sandbox/UnityApplication/.claude/skills
+
+            - name: ✏️ Edit a Copied Skill
+              shell: bash
+              run: |
+                  git config user.name "Tests"
+                  git config user.email "tests@example.com"
+                  echo "stale" >> sandbox/UnityApplication/.claude/skills/test-package/SKILL.md
+                  git commit --quiet --all --message "test: edit a copied skill"
+
+            - name: 🔎 Check Stale Package Skills
+              id: stale-package-skills
+              continue-on-error: true
+              uses: ./.github/actions/check-package-skills
+              with:
+                  project: sandbox/UnityApplication
+                  skills: sandbox/UnityApplication/.claude/skills
+
+            - name: ✅ Verify Stale Package Skills Fail
+              shell: bash
+              env:
+                  OUTCOME: ${{ steps.stale-package-skills.outcome }}
+              run: |
+                  if [ "${OUTCOME}" != "failure" ]; then
+                    echo "::error::Expected the check to fail for an edited copy, got ${OUTCOME}"
+                    exit 1
+                  fi
+
+                  git reset --quiet --hard HEAD~1
+
             - name: 📦 Pack Unity Package
               id: pack-unity
               uses: ./.github/actions/pack-unity-package
