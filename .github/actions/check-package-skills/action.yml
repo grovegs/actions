@@ -1,0 +1,23 @@
+name: Check Package Skills
+description: Checks that the agent skills copied from the packages of a Unity project match the packages that are installed, because a copy that is not synced after a package update teaches the old rules
+
+inputs:
+    project:
+        description: Path to the Unity project containing the Packages folder such as src/MyGame
+        required: true
+    skills:
+        description: Directory that holds the copied skills
+        required: false
+        default: .claude/skills
+
+runs:
+    using: composite
+    steps:
+        - name: 🔎 Check Package Skills
+          shell: bash
+          env:
+              UNITY_PROJECT: ${{ inputs.project }}
+              SKILLS_PATH: ${{ inputs.skills }}
+          run: |
+              chmod +x "${{ github.action_path }}/scripts/check_package_skills.sh"
+              "${{ github.action_path }}/scripts/check_package_skills.sh"

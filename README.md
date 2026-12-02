@@ -403,6 +403,12 @@ To publish with nuget.org trusted publishing instead of an API key, add a policy
 - A skill is skipped without any error when its front matter does not load, so the check fails on what usually breaks one: a missing or unclosed front matter, a line that is not `key: value`, a tab indent, a quoted value that does not close, an unquoted value with a colon followed by a space, a name that does not match its folder, and a missing or empty description.
 - It reads the front matter line by line and is not a full YAML parser. Nested values and lists are not checked.
 
+**check-package-skills** - Check that the agent skills copied from a Unity project's packages match the installed packages
+
+- Inputs: `project`, `skills` (default `.claude/skills`)
+- A package ships its skills in `Skills~`, and a project keeps copies where its agent loads them. The check syncs the copies again and fails when the result differs from what is checked in, or when a copy comes from a package version that `Packages/manifest.json` no longer installs.
+- It needs `node` and a git checkout, and no Unity. Without `Library/PackageCache` it reads the embedded packages and compares the recorded version of every other copy with the manifest.
+
 **check-pull-request-title** - Check that a pull request title follows Conventional Commits
 
 - Inputs: `title`
