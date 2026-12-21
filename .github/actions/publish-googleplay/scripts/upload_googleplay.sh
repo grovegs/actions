@@ -6,11 +6,6 @@ if [ -z "${FILE:-}" ]; then
   exit 1
 fi
 
-if [ -z "${PACKAGE_NAME:-}" ]; then
-  echo "::error::PACKAGE_NAME environment variable is required"
-  exit 1
-fi
-
 if [ -z "${CREDENTIALS:-}" ]; then
   echo "::error::CREDENTIALS environment variable is required"
   exit 1
@@ -19,10 +14,8 @@ fi
 TRACK="${TRACK:-internal}"
 STATUS="${STATUS:-completed}"
 USER_FRACTION="${USER_FRACTION:-}"
-RELEASE_NAME="${RELEASE_NAME:-}"
 RELEASE_NOTES="${RELEASE_NOTES:-}"
 RELEASE_NOTES_LANGUAGE="${RELEASE_NOTES_LANGUAGE:-en-US}"
-CHANGES_NOT_SENT_FOR_REVIEW="${CHANGES_NOT_SENT_FOR_REVIEW:-false}"
 MAX_RETRIES="${MAX_RETRIES:-3}"
 RETRY_DELAY="${RETRY_DELAY:-30}"
 API_URL="${GOOGLEPLAY_API_URL:-https://androidpublisher.googleapis.com}"
@@ -46,7 +39,7 @@ if [[ ! "${MAX_RETRIES}" =~ ^[0-9]+$ ]]; then
   exit 1
 fi
 
-for tool in curl openssl jq base64; do
+for tool in curl openssl jq base64 unzip perl; do
   if ! command -v "${tool}" > /dev/null 2>&1; then
     echo "::error::${tool} is not installed or not in PATH"
     exit 1
@@ -58,18 +51,18 @@ if [ ! -f "${FILE}" ]; then
   exit 1
 fi
 
-case "${FILE##*.}" in
-  aab)
-    UPLOAD_RESOURCE="bundles"
-    ;;
-  apk)
-    UPLOAD_RESOURCE="apks"
-    ;;
-  *)
-    echo "::error::Unsupported build file '${FILE}'. Expected an aab or apk file"
-    exit 1
-    ;;
-esac
+if [ "${FILE##*.}" != "aab" ]; then
+  echo "::error::Unsupported build file '${FILE}'. Google Play needs an aab file"
+  exit 1
+fi
+
+PACKAGE_NAME=$(unzip -p "${FILE}" base/manifest/AndroidManifest.xml 2> /dev/null \
+  | perl -0777 -ne 'if (/\x12\x07package\x1a(.)/s) { print substr($_, $+[0], ord($1)) }' || true)
+
+if [[ ! "${PACKAGE_NAME}" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$ ]]; then
+  echo "::error::Failed to read the package name from '${FILE}'"
+  exit 1
+fi
 
 SECRETS_DIR="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/secrets"
 CREDENTIALS_FILE="${SECRETS_DIR}/googleplay_credentials.json"
@@ -237,7 +230,7 @@ if [ -z "${EDIT_ID}" ]; then
 fi
 
 echo "::notice::Uploading the build"
-if ! api_request "Uploading the build" POST "${UPLOAD_URL}/edits/${EDIT_ID}/${UPLOAD_RESOURCE}?uploadType=media" \
+if ! api_request "Uploading the build" POST "${UPLOAD_URL}/edits/${EDIT_ID}/bundles?uploadType=media" \
   -H "Content-Type: application/octet-stream" \
   --data-binary "@${FILE}"; then
   fail_request "Uploading the build"
@@ -259,7 +252,6 @@ TRACK_BODY=$(jq -cn \
   --arg track "${TRACK}" \
   --arg status "${STATUS}" \
   --arg version_code "${VERSION_CODE}" \
-  --arg name "${RELEASE_NAME}" \
   --arg fraction "${USER_FRACTION}" \
   --arg notes "${RELEASE_NOTES}" \
   --arg language "${RELEASE_NOTES_LANGUAGE}" \
@@ -267,7 +259,6 @@ TRACK_BODY=$(jq -cn \
     track: $track,
     releases: [
       {status: $status, versionCodes: [$version_code]}
-      + (if $name != "" then {name: $name} else {} end)
       + (if $status == "inProgress" then {userFraction: ($fraction | tonumber)} else {} end)
       + (if $notes != "" then {releaseNotes: [{language: $language, text: $notes[0:500]}]} else {} end)
     ]
@@ -279,13 +270,8 @@ if ! api_request "Updating the ${TRACK} track" PUT "${APP_URL}/edits/${EDIT_ID}/
   fail_request "Updating the ${TRACK} track"
 fi
 
-COMMIT_URL="${APP_URL}/edits/${EDIT_ID}:commit"
-if [ "${CHANGES_NOT_SENT_FOR_REVIEW}" = "true" ]; then
-  COMMIT_URL="${COMMIT_URL}?changesNotSentForReview=true"
-fi
-
-if ! api_request "Committing the edit" POST "${COMMIT_URL}"; then
-  if [ "${CHANGES_NOT_SENT_FOR_REVIEW}" != "true" ] && grep -q "changesNotSentForReview" "${RESPONSE_FILE}" 2> /dev/null; then
+if ! api_request "Committing the edit" POST "${APP_URL}/edits/${EDIT_ID}:commit"; then
+  if grep -q "changesNotSentForReview" "${RESPONSE_FILE}" 2> /dev/null; then
     echo "::warning::Google Play cannot send these changes for review automatically. Committing without review, send them from Play Console."
     if ! api_request "Committing the edit" POST "${APP_URL}/edits/${EDIT_ID}:commit?changesNotSentForReview=true"; then
       fail_request "Committing the edit"
@@ -298,7 +284,10 @@ fi
 EDIT_COMMITTED=true
 
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
-  echo "version-code=${VERSION_CODE}" >> "${GITHUB_OUTPUT}"
+  {
+    echo "package-name=${PACKAGE_NAME}"
+    echo "version-code=${VERSION_CODE}"
+  } >> "${GITHUB_OUTPUT}"
 fi
 
 echo "::notice::✓ Google Play publish completed successfully"

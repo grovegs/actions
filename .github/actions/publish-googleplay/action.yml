@@ -1,12 +1,9 @@
 name: Publish to Google Play
-description: Upload an AAB or APK file to a Google Play track using the Google Play Developer API.
+description: Upload an AAB file to a Google Play track using the Google Play Developer API.
 
 inputs:
     file:
-        description: Path to the AAB or APK file to be uploaded to Google Play
-        required: true
-    package-name:
-        description: The application package name such as com.company.game
+        description: Path to the AAB file to be uploaded to Google Play. The package name is read from it.
         required: true
     credentials:
         description: The Google Play service account JSON key as base64 used for authentication
@@ -23,28 +20,15 @@ inputs:
         description: The fraction of users for a staged rollout such as 0.1. Required when status is inProgress.
         required: false
         default: ""
-    release-name:
-        description: The release name shown in Play Console. Defaults to the name Google Play generates from the version.
-        required: false
-        default: ""
     release-notes:
         description: Release notes shown to users on Google Play. Truncated to 500 characters.
         required: false
         default: ""
-    release-notes-language:
-        description: The BCP-47 language tag of the release notes
-        required: false
-        default: en-US
-    changes-not-sent-for-review:
-        description: If true, the changes are not sent for review automatically and must be sent from Play Console
-        required: false
-        default: "false"
-    max-retries:
-        description: Maximum number of retry attempts for transient errors
-        required: false
-        default: "3"
 
 outputs:
+    package-name:
+        description: The package name read from the uploaded build
+        value: ${{ steps.upload.outputs.package-name }}
     version-code:
         description: The version code of the uploaded build
         value: ${{ steps.upload.outputs.version-code }}
@@ -57,16 +41,11 @@ runs:
           shell: bash
           env:
               FILE: ${{ inputs.file }}
-              PACKAGE_NAME: ${{ inputs.package-name }}
               CREDENTIALS: ${{ inputs.credentials }}
               TRACK: ${{ inputs.track }}
               STATUS: ${{ inputs.status }}
               USER_FRACTION: ${{ inputs.user-fraction }}
-              RELEASE_NAME: ${{ inputs.release-name }}
               RELEASE_NOTES: ${{ inputs.release-notes }}
-              RELEASE_NOTES_LANGUAGE: ${{ inputs.release-notes-language }}
-              CHANGES_NOT_SENT_FOR_REVIEW: ${{ inputs.changes-not-sent-for-review }}
-              MAX_RETRIES: ${{ inputs.max-retries }}
           run: |
               chmod +x "${{ github.action_path }}/scripts/upload_googleplay.sh"
               "${{ github.action_path }}/scripts/upload_googleplay.sh"
