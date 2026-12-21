@@ -373,6 +373,15 @@ To publish with nuget.org trusted publishing instead of an API key, add a policy
 - Inputs: `file`, `api-key`, `api-key-id`, `api-issuer-id`, `max-retries`
 - Requires: macOS runner
 
+**publish-googleplay** - Upload an AAB to a Google Play track
+
+- Inputs: `file`, `credentials`, `track`, `status`, `user-fraction`, `release-notes`
+- Outputs: `package-name`, `version-code`
+- The package name is read from the AAB, so it follows the build profile or export preset.
+- `credentials` is the base64 of a service account JSON key. The service account is invited in Play Console under Users and permissions with the release permissions for the app.
+- `track` defaults to `internal`. `status` is `completed`, `draft`, or `inProgress` with a `user-fraction` such as `0.1` for a staged rollout.
+- The first build of a new app is uploaded manually in Play Console. An app that was never published only takes `draft` releases.
+
 **publish-nuget** - Publish to NuGet.org
 
 - Inputs: `file` or `artifact`, `api-key` or `user`, `source`, `skip-duplicate`

@@ -1,0 +1,51 @@
+name: Publish to Google Play
+description: Upload an AAB file to a Google Play track using the Google Play Developer API.
+
+inputs:
+    file:
+        description: Path to the AAB file to be uploaded to Google Play. The package name is read from it.
+        required: true
+    credentials:
+        description: The Google Play service account JSON key as base64 used for authentication
+        required: true
+    track:
+        description: The track to release to such as internal, alpha, beta, production or a custom track name
+        required: false
+        default: internal
+    status:
+        description: The release status. Supported values are completed, draft and inProgress.
+        required: false
+        default: completed
+    user-fraction:
+        description: The fraction of users for a staged rollout such as 0.1. Required when status is inProgress.
+        required: false
+        default: ""
+    release-notes:
+        description: Release notes shown to users on Google Play. Truncated to 500 characters.
+        required: false
+        default: ""
+
+outputs:
+    package-name:
+        description: The package name read from the uploaded build
+        value: ${{ steps.upload.outputs.package-name }}
+    version-code:
+        description: The version code of the uploaded build
+        value: ${{ steps.upload.outputs.version-code }}
+
+runs:
+    using: composite
+    steps:
+        - name: 🚀 Upload to Google Play
+          id: upload
+          shell: bash
+          env:
+              FILE: ${{ inputs.file }}
+              CREDENTIALS: ${{ inputs.credentials }}
+              TRACK: ${{ inputs.track }}
+              STATUS: ${{ inputs.status }}
+              USER_FRACTION: ${{ inputs.user-fraction }}
+              RELEASE_NOTES: ${{ inputs.release-notes }}
+          run: |
+              chmod +x "${{ github.action_path }}/scripts/upload_googleplay.sh"
+              "${{ github.action_path }}/scripts/upload_googleplay.sh"
