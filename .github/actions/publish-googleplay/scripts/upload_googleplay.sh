@@ -15,10 +15,10 @@ TRACK="${TRACK:-internal}"
 STATUS="${STATUS:-completed}"
 USER_FRACTION="${USER_FRACTION:-}"
 RELEASE_NOTES="${RELEASE_NOTES:-}"
-RELEASE_NOTES_LANGUAGE="${RELEASE_NOTES_LANGUAGE:-en-US}"
-MAX_RETRIES="${MAX_RETRIES:-3}"
-RETRY_DELAY="${RETRY_DELAY:-30}"
-API_URL="${GOOGLEPLAY_API_URL:-https://androidpublisher.googleapis.com}"
+RELEASE_NOTES_LANGUAGE="en-US"
+MAX_RETRIES=3
+RETRY_DELAY=30
+API_URL="https://androidpublisher.googleapis.com"
 
 if [[ ! "${STATUS}" =~ ^(completed|draft|inProgress)$ ]]; then
   echo "::error::Invalid status: ${STATUS}. Expected completed, draft or inProgress"
@@ -34,12 +34,7 @@ elif [ -n "${USER_FRACTION}" ]; then
   echo "::warning::USER_FRACTION is ignored unless status is inProgress"
 fi
 
-if [[ ! "${MAX_RETRIES}" =~ ^[0-9]+$ ]]; then
-  echo "::error::Invalid max retries: ${MAX_RETRIES}. Expected a number"
-  exit 1
-fi
-
-for tool in curl openssl jq base64 unzip perl; do
+for tool in curl openssl jq unzip perl; do
   if ! command -v "${tool}" > /dev/null 2>&1; then
     echo "::error::${tool} is not installed or not in PATH"
     exit 1
@@ -68,6 +63,7 @@ SECRETS_DIR="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/secrets"
 CREDENTIALS_FILE="${SECRETS_DIR}/googleplay_credentials.json"
 PRIVATE_KEY_FILE="${SECRETS_DIR}/googleplay_private_key.pem"
 HEADERS_FILE="${SECRETS_DIR}/googleplay_headers.txt"
+ASSERTION_FILE="${SECRETS_DIR}/googleplay_assertion.txt"
 RESPONSE_FILE=$(mktemp)
 EDIT_ID=""
 EDIT_COMMITTED=false
@@ -79,7 +75,7 @@ cleanup() {
       "${API_URL}/androidpublisher/v3/applications/${PACKAGE_NAME}/edits/${EDIT_ID}" 2> /dev/null || true
   fi
 
-  rm -f "${CREDENTIALS_FILE}" "${PRIVATE_KEY_FILE}" "${HEADERS_FILE}" "${RESPONSE_FILE}"
+  rm -f "${CREDENTIALS_FILE}" "${PRIVATE_KEY_FILE}" "${HEADERS_FILE}" "${ASSERTION_FILE}" "${RESPONSE_FILE}"
 }
 trap cleanup EXIT
 
@@ -136,28 +132,28 @@ fail_request() {
 
   case "${HTTP_CODE}" in
     401 | 403)
-      echo "::notice::The service account '${SERVICE_ACCOUNT}' needs access to this app:"
-      echo "::notice::  1. Open Play Console > Users and permissions"
-      echo "::notice::  2. Invite ${SERVICE_ACCOUNT}"
-      echo "::notice::  3. Grant the release permissions for ${PACKAGE_NAME}"
-      echo "::notice::  4. Enable the Google Play Android Developer API in the Google Cloud project of the service account"
+      echo "The service account '${SERVICE_ACCOUNT}' needs access to this app:"
+      echo "  1. Open Play Console > Users and permissions"
+      echo "  2. Invite ${SERVICE_ACCOUNT}"
+      echo "  3. Grant the release permissions for ${PACKAGE_NAME}"
+      echo "  4. Enable the Google Play Android Developer API in the Google Cloud project of the service account"
       ;;
     404)
-      echo "::notice::Package '${PACKAGE_NAME}' or track '${TRACK}' was not found."
-      echo "::notice::The first build of a new app must be uploaded manually in Play Console."
+      echo "Package '${PACKAGE_NAME}' or track '${TRACK}' was not found."
+      echo "The first build of a new app must be uploaded manually in Play Console."
       ;;
   esac
 
   exit 1
 }
 
-echo "::notice::Setting up Google Play credentials"
+echo "Setting up Google Play credentials"
 if ! mkdir -p "${SECRETS_DIR}"; then
   echo "::error::Failed to create directory '${SECRETS_DIR}'"
   exit 1
 fi
 
-if ! (umask 077 && echo -n "${CREDENTIALS}" | base64 -d > "${CREDENTIALS_FILE}"); then
+if ! (umask 077 && printf '%s' "${CREDENTIALS}" | openssl base64 -d -A > "${CREDENTIALS_FILE}"); then
   echo "::error::Failed to decode and save the Google Play credentials"
   exit 1
 fi
@@ -190,11 +186,11 @@ if ! JWT_SIGNATURE=$(printf '%s' "${JWT_HEADER}.${JWT_CLAIMS}" | openssl dgst -s
   exit 1
 fi
 
-(umask 077 && : > "${HEADERS_FILE}")
+(umask 077 && : > "${HEADERS_FILE}" && printf '%s' "${JWT_HEADER}.${JWT_CLAIMS}.${JWT_SIGNATURE}" > "${ASSERTION_FILE}")
 
 if ! api_request "Authentication" POST "${TOKEN_URI}" \
   --data-urlencode "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer" \
-  --data-urlencode "assertion=${JWT_HEADER}.${JWT_CLAIMS}.${JWT_SIGNATURE}"; then
+  --data-urlencode "assertion@${ASSERTION_FILE}"; then
   print_api_error
   echo "::error::Failed to authenticate with Google using '${SERVICE_ACCOUNT}'"
   exit 1
@@ -214,7 +210,7 @@ UPLOAD_URL="${API_URL}/upload/androidpublisher/v3/applications/${PACKAGE_NAME}"
 
 FILE_SIZE=$(stat -f%z "${FILE}" 2> /dev/null || stat -c%s "${FILE}" 2> /dev/null || echo "0")
 FILE_SIZE_MB=$((FILE_SIZE / 1048576))
-echo "::notice::File size: ${FILE_SIZE_MB} MB"
+echo "File size: ${FILE_SIZE_MB} MB"
 echo "::notice::Publishing ${FILE} to ${PACKAGE_NAME} on the ${TRACK} track as ${STATUS}"
 
 if ! api_request "Creating the edit" POST "${APP_URL}/edits" \
@@ -229,10 +225,12 @@ if [ -z "${EDIT_ID}" ]; then
   exit 1
 fi
 
-echo "::notice::Uploading the build"
+echo "Uploading the build"
 if ! api_request "Uploading the build" POST "${UPLOAD_URL}/edits/${EDIT_ID}/bundles?uploadType=media" \
   -H "Content-Type: application/octet-stream" \
-  --data-binary "@${FILE}"; then
+  --speed-limit 1024 \
+  --speed-time 120 \
+  -T "${FILE}"; then
   fail_request "Uploading the build"
 fi
 
@@ -242,7 +240,7 @@ if [ -z "${VERSION_CODE}" ]; then
   exit 1
 fi
 
-echo "::notice::Uploaded version code: ${VERSION_CODE}"
+echo "Uploaded version code: ${VERSION_CODE}"
 
 if [ "$(jq -rn --arg notes "${RELEASE_NOTES}" '$notes | length')" -gt 500 ]; then
   echo "::warning::Release notes are longer than 500 characters and will be truncated"
@@ -270,10 +268,12 @@ if ! api_request "Updating the ${TRACK} track" PUT "${APP_URL}/edits/${EDIT_ID}/
   fail_request "Updating the ${TRACK} track"
 fi
 
-if ! api_request "Committing the edit" POST "${APP_URL}/edits/${EDIT_ID}:commit"; then
+if ! api_request "Committing the edit" POST "${APP_URL}/edits/${EDIT_ID}:commit" \
+  -H "Content-Length: 0"; then
   if grep -q "changesNotSentForReview" "${RESPONSE_FILE}" 2> /dev/null; then
     echo "::warning::Google Play cannot send these changes for review automatically. Committing without review, send them from Play Console."
-    if ! api_request "Committing the edit" POST "${APP_URL}/edits/${EDIT_ID}:commit?changesNotSentForReview=true"; then
+    if ! api_request "Committing the edit" POST "${APP_URL}/edits/${EDIT_ID}:commit?changesNotSentForReview=true" \
+      -H "Content-Length: 0"; then
       fail_request "Committing the edit"
     fi
   else
