@@ -70,6 +70,7 @@ public static class BuildAndroid
 
             if (!string.IsNullOrEmpty(keystorePath) && System.IO.File.Exists(keystorePath))
             {
+                PlayerSettings.Android.useCustomKeystore = true;
                 PlayerSettings.Android.keystoreName = keystorePath;
                 PlayerSettings.Android.keystorePass = keystorePass;
                 PlayerSettings.Android.keyaliasName = keyaliasName;
