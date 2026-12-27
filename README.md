@@ -1,42 +1,20 @@
 # Actions
 
+GitHub Actions to build, test, sign and publish Unity, Godot and .NET projects.
+
 [![Tests](https://github.com/grovegs/actions/actions/workflows/tests.yml/badge.svg)](https://github.com/grovegs/actions/actions/workflows/tests.yml)
 [![Latest Release](https://img.shields.io/github/v/release/grovegs/actions)](https://github.com/grovegs/actions/releases/latest)
 
----
-
-## Overview
-
-A comprehensive collection of reusable GitHub Actions designed specifically for game development workflows. These actions provide seamless automation for building, testing, formatting, packaging, and publishing Unity, Godot, and .NET projects across multiple platforms including Android, iOS, Windows, macOS, and Linux.
-
-**Key Differentiators:**
-
-- **Game Engine Focused**: Purpose-built for Unity and Godot workflows with deep integration support
-- **Cross-Platform**: Native support for mobile (Android, iOS), desktop (Windows, macOS, Linux), and web platforms
-- **Production Ready**: Battle-tested actions with extensive error handling, caching, and retry logic
-- **Zero Configuration**: Smart defaults with minimal required inputs for quick setup
-
-**Ideal For:**
-
-- Game studios automating their CI/CD pipeline
-- Independent developers needing reliable build automation
-- Teams requiring consistent cross-platform builds
-- Projects targeting mobile platforms with code signing
-
----
-
 ## Features
 
-- **Multi-Engine Support**: Seamless integration with Unity, Godot, and .NET projects
-- **Mobile Builds**: Full Android and iOS build support with code signing
+- **Multi-Engine Support**: Unity, Godot and .NET projects
+- **Mobile Builds**: Android and iOS, with code signing
 - **Automated Testing**: Run unit tests and validation across all platforms
 - **Code Formatting**: Automatic formatting for C#, YAML, JSON, Markdown, and Shell scripts
 - **Package Management**: Create NuGet packages, Unity packages, and Godot addons
 - **Distribution**: Publish to Firebase, TestFlight, NuGet, GitHub Releases, and Cloudflare Pages
-- **Smart Caching**: Intelligent caching for Unity, Godot, .NET, and build dependencies
+- **Caching**: Caches for Unity, Godot, .NET, and build dependencies
 - **Version Management**: Automatic version bumping and changelog generation
-
----
 
 ## Requirements
 
@@ -51,8 +29,6 @@ A comprehensive collection of reusable GitHub Actions designed specifically for 
 - Secrets configured for signing (keystores, certificates, provisioning profiles)
 - Unity license keys for engine-specific builds
 
----
-
 ## Installation
 
 These actions are designed to be used directly in your GitHub workflows. No installation is required - simply reference the actions in your workflow files.
@@ -62,24 +38,27 @@ These actions are designed to be used directly in your GitHub workflows. No inst
 Add actions to your `.github/workflows` directory:
 
 ```yaml
-name: Build
+name: Test
 
 on: [push]
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build Project
-        uses: grovegs/actions/build-unity@v1.0.0
+      - name: Setup .NET
+        uses: grovegs/actions/.github/actions/setup-dotnet@v1.14.1
         with:
-          project: ./MyGame
-          platform: Android
-```
+          global-json-file: ./global.json
 
----
+      - name: Test
+        uses: grovegs/actions/.github/actions/test-dotnet@v1.14.1
+        with:
+          project: ./MyLibrary
+          configuration: Debug
+```
 
 ## Quick Start
 
@@ -101,27 +80,28 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup Android SDK
-        uses: grovegs/actions/setup-android@v1.0.0
+        uses: grovegs/actions/.github/actions/setup-android@v1.14.1
         with:
           java-version: 17
           android-packages: "platform-tools platforms;android-34 build-tools;34.0.0 ndk;25.1.8937393"
 
       - name: Setup Unity
-        uses: grovegs/actions/setup-unity@v1.0.0
+        uses: grovegs/actions/.github/actions/setup-unity@v1.14.1
         with:
           project: ./MyGame
           unity-modules: android
 
       - name: Build Android
-        uses: grovegs/actions/build-unity@v1.0.0
+        uses: grovegs/actions/.github/actions/build-unity@v1.14.1
         with:
           project: ./MyGame
+          version: 1.0.0
           platform: Android
           configuration: Release
           filename: MyGame
           unity-email: ${{ secrets.UNITY_EMAIL }}
           unity-password: ${{ secrets.UNITY_PASSWORD }}
-          unity-license-key: ${{ secrets.UNITY_LICENSE }}
+          unity-license-key: ${{ secrets.UNITY_LICENSE_KEY }}
           android-keystore: ${{ secrets.ANDROID_KEYSTORE }}
           android-keystore-user: ${{ secrets.ANDROID_KEYSTORE_USER }}
           android-keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -146,23 +126,23 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: grovegs/actions/setup-dotnet@v1.0.0
+        uses: grovegs/actions/.github/actions/setup-dotnet@v1.14.1
         with:
           global-json-file: ./MyGame/global.json
 
       - name: Setup Xcode
-        uses: grovegs/actions/setup-xcode@v1.0.0
+        uses: grovegs/actions/.github/actions/setup-xcode@v1.14.1
         with:
           xcode-version: "26.2"
 
       - name: Setup Godot
-        uses: grovegs/actions/setup-godot@v1.0.0
+        uses: grovegs/actions/.github/actions/setup-godot@v1.14.1
         with:
           global-json-file: ./MyGame/global.json
           target-platforms: iOS
 
       - name: Build iOS
-        uses: grovegs/actions/build-godot@v1.0.0
+        uses: grovegs/actions/.github/actions/build-godot@v1.14.1
         with:
           project: ./MyGame
           global-json-file: ./MyGame/global.json
@@ -175,7 +155,6 @@ jobs:
           ios-certificate: ${{ secrets.IOS_CERTIFICATE }}
           ios-certificate-password: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           ios-provisioning-profile: ${{ secrets.IOS_PROVISIONING_PROFILE }}
-          ios-provisioning-profile-uuid: ${{ secrets.IOS_PROVISIONING_PROFILE_UUID }}
 ```
 
 ### .NET Project Example
@@ -196,18 +175,18 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: grovegs/actions/setup-dotnet@v1.0.0
+        uses: grovegs/actions/.github/actions/setup-dotnet@v1.14.1
         with:
           global-json-file: ./global.json
 
       - name: Test
-        uses: grovegs/actions/test-dotnet@v1.0.0
+        uses: grovegs/actions/.github/actions/test-dotnet@v1.14.1
         with:
           project: ./MyLibrary
           configuration: Debug
 
       - name: Build
-        uses: grovegs/actions/build-dotnet@v1.0.0
+        uses: grovegs/actions/.github/actions/build-dotnet@v1.14.1
         with:
           project: ./MyLibrary
           configuration: Release
@@ -215,7 +194,7 @@ jobs:
 
       - name: Pack
         id: pack
-        uses: grovegs/actions/pack-dotnet@v1.0.0
+        uses: grovegs/actions/.github/actions/pack-dotnet@v1.14.1
         with:
           project: ./MyLibrary
           configuration: Release
@@ -223,7 +202,7 @@ jobs:
           name: MyLibrary
 
       - name: Publish to NuGet
-        uses: grovegs/actions/publish-nuget@v1.0.0
+        uses: grovegs/actions/.github/actions/publish-nuget@v1.14.1
         with:
           file: ${{ steps.pack.outputs.package }}
           api-key: ${{ secrets.NUGET_API_KEY }}
@@ -232,18 +211,16 @@ jobs:
 To publish with nuget.org trusted publishing instead of an API key, add a policy on nuget.org for the repository and workflow file, then publish from a job in that workflow file:
 
 ```yaml
-  publish-nuget:
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-    steps:
-      - uses: grovegs/actions/.github/actions/publish-nuget@v1.6.0
-        with:
-          artifact: nuget-package
-          user: ${{ secrets.NUGET_USER }}
+publish-nuget:
+  runs-on: ubuntu-latest
+  permissions:
+    id-token: write
+  steps:
+    - uses: grovegs/actions/.github/actions/publish-nuget@v1.14.1
+      with:
+        artifact: nuget-package
+        user: ${{ secrets.NUGET_USER }}
 ```
-
----
 
 ## Available Actions
 
@@ -295,7 +272,7 @@ To publish with nuget.org trusted publishing instead of an API key, add a policy
 
 **build-unity** - Build Unity projects using Build Profiles
 
-- Inputs: `project`, `version`, `platform`, `configuration`, `filename`, `profile-name`, `unity-email`, `unity-password`, `unity-license-key`, `unity-path`, `android-keystore`, `android-keystore-user`, `android-keystore-password`, `android-format`, `ios-team-id`, `ios-certificate`, `ios-certificate-password`, `ios-provisioning-profile`, `ios-export-method`, `build-method`, `cache`, `unity-accelerator`
+- Inputs: `project`, `version`, `platform`, `configuration`, `filename`, `profile-name`, `unity-email`, `unity-password`, `unity-license-key`, `unity-path`, `android-keystore`, `android-keystore-user`, `android-keystore-password`, `android-format`, `ios-team-id`, `ios-certificate`, `ios-certificate-password`, `ios-provisioning-profile`, `ios-export-method`, `build-method`, `cache`, `timeout`, `unity-accelerator`
 - Outputs: `file`, `provenance`
 - Supports: Android (APK/AAB), iOS (IPA)
 - Returns the Unity license when the build ends, even when it fails or is cancelled
@@ -460,8 +437,6 @@ To publish with nuget.org trusted publishing instead of an API key, add a policy
 
 - Inputs: `webhook-url`, `title`, `description`, `color`
 
----
-
 ## Advanced Usage
 
 ### Complete Release Workflow
@@ -499,13 +474,13 @@ jobs:
 
       - name: Bump Version
         id: bump
-        uses: grovegs/actions/bump-version@v1.0.0
+        uses: grovegs/actions/.github/actions/bump-version@v1.14.1
         with:
           version-type: ${{ inputs.version-type }}
 
       - name: Generate Changelog
         id: changelog
-        uses: grovegs/actions/generate-changelog@v1.0.0
+        uses: grovegs/actions/.github/actions/generate-changelog@v1.14.1
 
   build-unity:
     needs: prepare
@@ -517,22 +492,26 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup
-        uses: grovegs/actions/setup-unity@v1.0.0
+        uses: grovegs/actions/.github/actions/setup-unity@v1.14.1
         with:
           project: ./Game
           unity-modules: ${{ matrix.platform == 'Android' && 'android' || 'ios' }}
 
       - name: Build
         id: build
-        uses: grovegs/actions/build-unity@v1.0.0
+        uses: grovegs/actions/.github/actions/build-unity@v1.14.1
         with:
           project: ./Game
           platform: ${{ matrix.platform }}
           version: ${{ needs.prepare.outputs.version }}
-          # ... additional inputs
+          filename: Game
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+          unity-license-key: ${{ secrets.UNITY_LICENSE_KEY }}
+          # Signing inputs of each platform, as above
 
       - name: Upload Build
-        uses: grovegs/actions/upload-artifact@v1.0.0
+        uses: grovegs/actions/.github/actions/upload-artifact@v1.14.1
         with:
           name: build-${{ matrix.platform }}
           path: ${{ steps.build.outputs.file }}
@@ -544,43 +523,20 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Download Artifacts
-        uses: grovegs/actions/download-artifact@v1.0.0
+        uses: grovegs/actions/.github/actions/download-artifact@v1.14.1
         with:
-          name: build-*
+          pattern: build-*
           path: ./builds
+          merge-multiple: true
 
       - name: Create GitHub Release
-        uses: grovegs/actions/publish-github@v1.0.0
+        uses: grovegs/actions/.github/actions/publish-github@v1.14.1
         with:
           title: "Release v${{ needs.prepare.outputs.version }}"
           version: "v${{ needs.prepare.outputs.version }}"
           changelog: ${{ needs.prepare.outputs.changelog }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          assets: ./builds/*
-```
-
-### Multi-Platform Build Matrix
-
-```yaml
-jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: Android
-            runner: ubuntu-latest
-            format: aab
-          - platform: iOS
-            runner: macos-latest
-            format: ipa
-          - platform: Windows
-            runner: windows-latest
-            format: exe
-
-    runs-on: ${{ matrix.runner }}
-    steps:
-      # Build steps using matrix values
+          assets: ./builds/Game.apk ./builds/Game.ipa
 ```
 
 ### Conditional Publishing
@@ -588,14 +544,21 @@ jobs:
 ```yaml
 - name: Publish to Firebase
   if: github.ref == 'refs/heads/develop'
-  uses: grovegs/actions/publish-firebase@v1.0.0
+  uses: grovegs/actions/.github/actions/publish-firebase@v1.14.1
+  with:
+    file: ${{ steps.build.outputs.file }}
+    app-id: ${{ secrets.FIREBASE_APP_ID_ANDROID }}
+    credentials: ${{ secrets.FIREBASE_CREDENTIALS }}
 
 - name: Publish to TestFlight
   if: github.ref == 'refs/heads/main'
-  uses: grovegs/actions/publish-testflight@v1.0.0
+  uses: grovegs/actions/.github/actions/publish-testflight@v1.14.1
+  with:
+    file: ${{ steps.build.outputs.file }}
+    api-key: ${{ secrets.APPLE_API_KEY }}
+    api-key-id: ${{ secrets.APPLE_API_KEY_ID }}
+    api-issuer-id: ${{ secrets.APPLE_API_ISSUER_ID }}
 ```
-
----
 
 ## Package Actions Pattern
 
@@ -615,7 +578,7 @@ All pack actions follow a consistent pattern:
 ```yaml
 - name: Pack Project
   id: pack
-  uses: grovegs/actions/pack-dotnet@v1.0.0
+  uses: grovegs/actions/.github/actions/pack-dotnet@v1.14.1
   with:
     project: ./MyLibrary
     configuration: Release
@@ -637,8 +600,6 @@ All pack actions follow a consistent pattern:
     git push
 ```
 
----
-
 ## Troubleshooting
 
 ### Common Issues
@@ -650,10 +611,8 @@ All pack actions follow a consistent pattern:
 ```yaml
 UNITY_EMAIL: Your Unity account email
 UNITY_PASSWORD: Your Unity account password
-UNITY_LICENSE: Your Unity serial key
+UNITY_LICENSE_KEY: Your Unity serial key
 ```
-
----
 
 **Issue: Android build fails with keystore error**
 
@@ -666,8 +625,6 @@ base64 -i your-keystore.jks          # Linux
 
 Then add as a secret: `ANDROID_KEYSTORE`
 
----
-
 **Issue: iOS build fails with provisioning profile error**
 
 **Cause:** Missing or incorrect provisioning profile configuration
@@ -679,22 +636,18 @@ IOS_TEAM_ID: Your Apple Developer Team ID
 IOS_CERTIFICATE: Base64-encoded .p12 certificate
 IOS_CERTIFICATE_PASSWORD: Certificate password
 IOS_PROVISIONING_PROFILE: Base64-encoded .mobileprovision file
-IOS_PROVISIONING_PROFILE_UUID: Profile UUID
 ```
-
----
 
 **Issue: Cache not working or builds are slow**
 
 **Solution:** Enable caching in build-unity action:
 
 ```yaml
-- uses: grovegs/actions/build-unity@v1.0.0
+- uses: grovegs/actions/.github/actions/build-unity@v1.14.1
   with:
+    # next to your other inputs
     cache: true
 ```
-
----
 
 ### Getting More Help
 
@@ -706,55 +659,17 @@ If you encounter issues not listed here:
    - Runner OS and version
    - Complete workflow file
    - Error logs
-3. Contact us at [support@grove.gs](mailto:support@grove.gs)
-
----
+3. Contact us at [hello@grove.gs](mailto:hello@grove.gs)
 
 ## Contributing
 
 Contributions are welcome. Please read the [contribution guide](https://github.com/grovegs/.github/blob/main/CONTRIBUTING.md) first.
 
-### How to Contribute
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Write or update tests
-5. Ensure all tests pass (`gh workflow run tests.yml`)
-6. Commit your changes (`git commit -m 'Add amazing feature'`)
-7. Push to the branch (`git push origin feature/amazing-feature`)
-8. Open a Pull Request
-
-### Contribution Guidelines
-
-- Follow existing code style and conventions
-- Test your changes thoroughly
-- Update documentation as needed
-- Keep commits focused and atomic
-- Write clear commit messages following [Conventional Commits](https://www.conventionalcommits.org/)
-
-### Development Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/grovegs/actions.git
-
-# Navigate to directory
-cd actions
-
-# Test actions locally using act (optional)
-act -j test-basic-setup
-```
-
----
-
 ## Support
 
 - 🐛 [Issue Tracker](https://github.com/grovegs/actions/issues) - Report bugs or request features
-- 📧 [support@grove.gs](mailto:support@grove.gs) - Email support
+- 📧 [hello@grove.gs](mailto:hello@grove.gs) - Email support
 - 🌐 [grove.gs](https://grove.gs) - Official website
-
----
 
 ## License
 
