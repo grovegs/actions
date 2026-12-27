@@ -712,7 +712,7 @@ If you encounter issues not listed here:
 
 ## Contributing
 
-Contributions are welcome! We appreciate your help in making this project better.
+Contributions are welcome. Please read the [contribution guide](https://github.com/grovegs/.github/blob/main/CONTRIBUTING.md) first.
 
 ### How to Contribute
 
@@ -758,4 +758,6 @@ act -j test-basic-setup
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Copyright © Grove Games. This project is open source under the [MIT license](LICENSE).
+
+[![Grove Games](https://raw.githubusercontent.com/grovegs/.github/main/images/grove-games.svg)](https://grove.gs)
