@@ -14,17 +14,43 @@ inputs:
     define-symbols:
         description: Optional symbols to define during the build.
         required: false
+    platform:
+        description: The target platform for an app that is signed and packed. The supported value is iOS. Leave it out for every other project.
+        required: false
+    filename:
+        description: The name of the output file of the build without its extension. Required with a platform.
+        required: false
+    ios-certificate:
+        description: The Base64-encoded iOS distribution certificate in p12 format used for signing.
+        required: false
+    ios-certificate-password:
+        description: The password for the iOS distribution certificate.
+        required: false
+    ios-provisioning-profile:
+        description: The Base64-encoded iOS provisioning profile in mobileprovision format.
+        required: false
+
+outputs:
+    file:
+        description: The path to the signed app. Only set with a platform.
+        value: ${{ steps.build-project.outputs.file }}
 
 runs:
     using: composite
     steps:
         - name: 🏗️ Build Project
+          id: build-project
           shell: bash
           env:
               PROJECT_DIR: ${{ inputs.project }}
               CONFIGURATION: ${{ inputs.configuration }}
               VERSION: ${{ inputs.version }}
               DEFINE_SYMBOLS: ${{ inputs.define-symbols }}
+              PLATFORM: ${{ inputs.platform }}
+              FILENAME: ${{ inputs.filename }}
+              IOS_CERTIFICATE: ${{ inputs.ios-certificate }}
+              IOS_CERTIFICATE_PASSWORD: ${{ inputs.ios-certificate-password }}
+              IOS_PROVISIONING_PROFILE: ${{ inputs.ios-provisioning-profile }}
           run: |
               chmod +x "${{ github.action_path }}/scripts/build_project.sh"
               "${{ github.action_path }}/scripts/build_project.sh"

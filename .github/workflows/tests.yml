@@ -71,6 +71,36 @@ jobs:
 
                   echo "✅ Package verified: ${PACKAGE_PATH}"
 
+    test-dotnet-workloads:
+        name: Test .NET Workloads
+        runs-on: ubuntu-latest
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+
+            - name: 🔧 Setup .NET
+              uses: ./.github/actions/setup-dotnet
+              with:
+                  global-json-file: sandbox/ConsoleApplication/global.json
+                  workloads: wasm-tools
+                  install-dir: ${{ runner.temp }}/dotnet
+
+            - name: ✅ Verify Workload
+              shell: bash
+              env:
+                  EXPECTED: ${{ runner.temp }}/dotnet/dotnet
+              run: |
+                  if [ "$(command -v dotnet)" != "${EXPECTED}" ]; then
+                    echo "::error::dotnet is $(command -v dotnet) and not ${EXPECTED}"
+                    exit 1
+                  fi
+
+                  WORKLOAD_LIST="$(dotnet workload list)"
+                  if [[ "${WORKLOAD_LIST}" != *wasm-tools* ]]; then
+                    echo "::error::The workload is not installed"
+                    exit 1
+                  fi
+
     test-godot-actions:
         name: Test Godot Actions
         runs-on: ubuntu-latest
@@ -472,6 +502,10 @@ jobs:
             - name: 🧪 Test GitHub Release
               shell: bash
               run: bash .github/tests/test_publish_github.sh
+
+            - name: 🧪 Test .NET iOS Build
+              shell: bash
+              run: bash .github/tests/test_build_dotnet_ios.sh
 
     test-delete-stale-branches:
         name: Test Delete Stale Branches
