@@ -339,6 +339,17 @@ publish-nuget:
 - `readme` and `license` are copied into the package, and a `.meta` is created for each when it is missing.
 - `skills` is a folder of agent skills, one folder per skill. Each is written to `Skills~/<name>/SKILL.md` in the package as its `SKILL.md` followed by its `unity.md`, when there is one. A package writes its rules once and keeps only what differs per engine in `unity.md` and `godot.md`.
 
+### Sign Actions
+
+**sign-ios** - Sign a built iOS app and pack it as an IPA
+
+- Inputs: `app`, `filename`, `certificate`, `certificate-password`, `provisioning-profile`
+- Outputs: `file`
+- For an `.app` that something other than `build-unity` or `build-godot` built, such as .NET for iOS. Those two sign their own builds.
+- Whether it is for testers or the App Store depends on the profile. It must list the certificate and match the app's bundle id.
+- Fails before signing when the profile or the certificate has expired, or when they do not belong together. Apps with extensions are not supported.
+- Requires: macOS runner
+
 ### Publish Actions
 
 **publish-firebase** - Upload to Firebase App Distribution
