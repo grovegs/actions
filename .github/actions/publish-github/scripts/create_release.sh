@@ -16,6 +16,11 @@ if [ -z "${RELEASE_NOTES:-}" ]; then
   exit 1
 fi
 
+if [[ ! "${PRERELEASE:-false}" =~ ^(true|false)$ ]]; then
+  echo "::error::Invalid prerelease: ${PRERELEASE}. Supported values: true, false"
+  exit 1
+fi
+
 if [ -z "${GH_TOKEN:-}" ]; then
   echo "::error::GH_TOKEN environment variable is required"
   exit 1
@@ -42,6 +47,11 @@ GH_ARGS=(
   "--notes-file"
   "${NOTES_FILE}"
 )
+
+if [ "${PRERELEASE:-false}" = "true" ]; then
+  echo "::notice::Marking it as a pre-release"
+  GH_ARGS+=("--prerelease")
+fi
 
 if [ -n "${RELEASE_ASSETS:-}" ]; then
   echo "::notice::Processing release assets"

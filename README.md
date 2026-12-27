@@ -366,7 +366,8 @@ publish-nuget:
 
 **publish-github** - Create GitHub releases with assets
 
-- Inputs: `title`, `version`, `changelog`, `github-token`, `assets`
+- Inputs: `title`, `version`, `changelog`, `github-token`, `assets`, `prerelease` (default `false`)
+- A pre-release never becomes the latest release. Use it for `-dev` versions.
 
 **publish-cloudflare** - Deploy a static site to Cloudflare Pages
 
