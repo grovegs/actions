@@ -499,6 +499,10 @@ jobs:
               shell: bash
               run: bash .github/tests/test_build_unity.sh
 
+            - name: 🧪 Test GitHub Release
+              shell: bash
+              run: bash .github/tests/test_publish_github.sh
+
             - name: 🧪 Test .NET iOS Build
               shell: bash
               run: bash .github/tests/test_build_dotnet_ios.sh

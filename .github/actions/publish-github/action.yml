@@ -18,6 +18,10 @@ inputs:
         description: Space-separated list of asset paths to include in the release
         required: false
         default: ""
+    prerelease:
+        description: Mark the release as a pre-release, which never becomes the latest release
+        required: false
+        default: "false"
 
 runs:
     using: composite
@@ -36,6 +40,7 @@ runs:
               RELEASE_TITLE: ${{ inputs.title }}
               RELEASE_NOTES: ${{ inputs.changelog }}
               RELEASE_ASSETS: ${{ inputs.assets }}
+              PRERELEASE: ${{ inputs.prerelease }}
           run: |
               chmod +x "${{ github.action_path }}/scripts/create_release.sh"
               "${{ github.action_path }}/scripts/create_release.sh"
