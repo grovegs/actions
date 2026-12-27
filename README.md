@@ -228,8 +228,9 @@ publish-nuget:
 
 **setup-dotnet** - Configure .NET environment
 
-- Inputs: `global-json-file`
+- Inputs: `global-json-file`, `workloads`, `install-dir`
 - Outputs: `dotnet-version`
+- `workloads` is a space-separated list such as `ios android`. A workload stays in the SDK it was installed in, so give a self-hosted runner an `install-dir` such as `${{ runner.temp }}/dotnet`.
 
 **setup-godot** - Install Godot engine and export templates
 
