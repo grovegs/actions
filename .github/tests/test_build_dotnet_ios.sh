@@ -7,13 +7,33 @@ if [ "$(uname)" != "Darwin" ]; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SCRIPT="${ROOT}/.github/actions/sign-ios/scripts/sign_app.sh"
+export GITHUB_ACTION_PATH="${ROOT}/.github/actions/build-dotnet"
+SCRIPT="${GITHUB_ACTION_PATH}/scripts/build_project.sh"
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 export RUNNER_TEMP="${WORK}/runner"
 export GITHUB_OUTPUT="${WORK}/output"
-export CERTIFICATE_PASSWORD=test
-mkdir "${RUNNER_TEMP}"
+export IOS_CERTIFICATE_PASSWORD=test
+export PROJECT_DIR="${WORK}/Test"
+export CONFIGURATION=Release
+export TEST_APP="${WORK}/Test.app"
+mkdir "${RUNNER_TEMP}" "${PROJECT_DIR}" "${WORK}/bin"
+touch "${PROJECT_DIR}/Test.csproj"
+
+# Stands in for the SDK, whose iOS workload takes minutes to install.
+cat > "${WORK}/bin/dotnet" << 'EOF'
+#!/usr/bin/env bash
+echo "$*" > "${TEST_APP}.arguments"
+while [ $# -gt 0 ]; do
+  if [ "$1" = "--output" ]; then
+    mkdir -p "$2"
+    cp -R "${TEST_APP}" "$2"
+  fi
+  shift
+done
+EOF
+chmod +x "${WORK}/bin/dotnet"
+export PATH="${WORK}/bin:${PATH}"
 KEYCHAINS="$(security list-keychains -d user)"
 FAILURES=0
 
@@ -44,7 +64,7 @@ EOF
 
 sign() {
   : > "${GITHUB_OUTPUT}"
-  APP="${WORK}/Test.app" FILENAME=Test CERTIFICATE="$(base64 < "${WORK}/$1.p12")" PROVISIONING_PROFILE="$(base64 < "${WORK}/$2.mobileprovision")" \
+  PLATFORM=iOS FILENAME=Test IOS_CERTIFICATE="$(base64 < "${WORK}/$1.p12")" IOS_PROVISIONING_PROFILE="$(base64 < "${WORK}/$2.mobileprovision")" \
     bash "${SCRIPT}" > "${WORK}/log" 2>&1
 }
 
@@ -92,7 +112,22 @@ expect_rejected listed foreign "is for com.example.game"
 expect_rejected listed expired "profile has expired"
 expect_rejected other exact "does not list the certificate"
 
-[ ! -e "${WORK}/Test.app/embedded.mobileprovision" ] || fail "The given app was changed"
+grep -q -- '--runtime ios-arm64 .*-p:EnableCodeSigning=false' "${TEST_APP}.arguments" || fail "The build got the wrong arguments"
+
+rm -f "${TEST_APP}.arguments"
+if PLATFORM=iOS FILENAME=Test bash "${SCRIPT}" > /dev/null 2>&1; then
+  fail "Built without a certificate"
+fi
+if PLATFORM=Windows bash "${SCRIPT}" > /dev/null 2>&1; then
+  fail "Built for an unsupported platform"
+fi
+[ ! -e "${TEST_APP}.arguments" ] || fail "Built before checking the inputs"
+
+bash "${SCRIPT}" > /dev/null 2>&1 || fail "Did not build without a platform"
+if grep -q -- '--runtime\|--output\|EnableCodeSigning' "${TEST_APP}.arguments"; then
+  fail "A build without a platform got arguments for iOS"
+fi
+
 [ "$(security list-keychains -d user)" = "${KEYCHAINS}" ] || fail "The keychain list was not put back"
 [ -z "$(find "${RUNNER_TEMP}" -name 'sign-ios.*')" ] || fail "Secrets were left behind"
 

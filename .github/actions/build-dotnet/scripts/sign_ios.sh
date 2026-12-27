@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-for name in APP FILENAME CERTIFICATE CERTIFICATE_PASSWORD PROVISIONING_PROFILE; do
+for name in APP FILENAME IOS_CERTIFICATE IOS_CERTIFICATE_PASSWORD IOS_PROVISIONING_PROFILE; do
   if [ -z "${!name:-}" ]; then
     echo "::error::${name} environment variable is required"
     exit 1
@@ -46,13 +46,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if ! printf '%s' "${PROVISIONING_PROFILE}" | base64 -d > "${PROFILE_FILE}" \
+if ! printf '%s' "${IOS_PROVISIONING_PROFILE}" | base64 -d > "${PROFILE_FILE}" \
   || ! security cms -D -i "${PROFILE_FILE}" -o "${PROFILE_PLIST}" 2> /dev/null; then
   echo "::error::Failed to decode the provisioning profile"
   exit 1
 fi
 
-if ! printf '%s' "${CERTIFICATE}" | base64 -d > "${WORK_DIR}/certificate.p12"; then
+if ! printf '%s' "${IOS_CERTIFICATE}" | base64 -d > "${WORK_DIR}/certificate.p12"; then
   echo "::error::Failed to decode the certificate"
   exit 1
 fi
@@ -84,7 +84,7 @@ security set-keychain-settings -lut 3600 "${KEYCHAIN_FILE}"
 security unlock-keychain -p "${KEYCHAIN_PASSWORD}" "${KEYCHAIN_FILE}"
 security list-keychains -d user -s "${KEYCHAIN_FILE}" ${ORIGINAL_KEYCHAINS[@]+"${ORIGINAL_KEYCHAINS[@]}"}
 
-if ! security import "${WORK_DIR}/certificate.p12" -k "${KEYCHAIN_FILE}" -P "${CERTIFICATE_PASSWORD}" -T /usr/bin/codesign > /dev/null; then
+if ! security import "${WORK_DIR}/certificate.p12" -k "${KEYCHAIN_FILE}" -P "${IOS_CERTIFICATE_PASSWORD}" -T /usr/bin/codesign > /dev/null; then
   echo "::error::Failed to import the certificate, check its password"
   exit 1
 fi

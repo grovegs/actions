@@ -469,9 +469,9 @@ jobs:
               shell: bash
               run: bash .github/tests/test_build_unity.sh
 
-            - name: 🧪 Test iOS Signing
+            - name: 🧪 Test .NET iOS Build
               shell: bash
-              run: bash .github/tests/test_sign_ios.sh
+              run: bash .github/tests/test_build_dotnet_ios.sh
 
     test-delete-stale-branches:
         name: Test Delete Stale Branches
