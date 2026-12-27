@@ -5,6 +5,14 @@ inputs:
     global-json-file:
         description: Path to the global.json file specifying the .NET SDK version
         required: true
+    workloads:
+        description: Space-separated list of .NET workloads to install, such as ios or android
+        required: false
+        default: ""
+    install-dir:
+        description: Directory to install the SDK in instead of the shared one. On a self-hosted runner it keeps the workloads away from other jobs
+        required: false
+        default: ""
 
 outputs:
     dotnet-version:
@@ -28,6 +36,7 @@ runs:
           env:
               DOTNET_CLI_TELEMETRY_OPTOUT: true
               DOTNET_NOLOGO: true
+              DOTNET_INSTALL_DIR: ${{ inputs.install-dir || env.DOTNET_INSTALL_DIR }}
           with:
               dotnet-version: ${{ steps.get-dotnet-version.outputs.dotnet-version }}
 
@@ -38,3 +47,14 @@ runs:
               dotnet --version
               echo "::notice::Available SDKs:"
               dotnet --list-sdks
+
+        - name: 📦 Install Workloads
+          if: inputs.workloads != ''
+          shell: bash
+          env:
+              WORKLOADS: ${{ inputs.workloads }}
+              DOTNET_CLI_TELEMETRY_OPTOUT: true
+              DOTNET_NOLOGO: true
+          run: |
+              chmod +x "${{ github.action_path }}/scripts/install_workloads.sh"
+              "${{ github.action_path }}/scripts/install_workloads.sh"
