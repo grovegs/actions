@@ -92,6 +92,24 @@ jobs:
                       [View Workflow Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
                   color: "15158332"
 
+    move-major-tag:
+        name: Move Major Tag
+        needs: [prepare, release]
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+
+            - name: 🏷️ Move Major Tag
+              env:
+                  VERSION: v${{ needs.prepare.outputs.version }}
+              run: |
+                  major="${VERSION%%.*}"
+                  git fetch --depth=1 origin "refs/tags/${VERSION}:refs/tags/${VERSION}"
+                  git tag --force "${major}" "${VERSION}^{commit}"
+                  git push --force origin "refs/tags/${major}"
+
     cleanup:
         name: Cleanup on Failure
         if: always() && (failure() || cancelled()) && needs.prepare.result == 'success'

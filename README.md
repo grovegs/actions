@@ -49,12 +49,12 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: grovegs/actions/.github/actions/setup-dotnet@v1.14.1
+        uses: grovegs/actions/.github/actions/setup-dotnet@v1
         with:
           global-json-file: ./global.json
 
       - name: Test
-        uses: grovegs/actions/.github/actions/test-dotnet@v1.14.1
+        uses: grovegs/actions/.github/actions/test-dotnet@v1
         with:
           project: ./MyLibrary
           configuration: Debug
@@ -80,19 +80,19 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup Android SDK
-        uses: grovegs/actions/.github/actions/setup-android@v1.14.1
+        uses: grovegs/actions/.github/actions/setup-android@v1
         with:
           java-version: 17
           android-packages: "platform-tools platforms;android-34 build-tools;34.0.0 ndk;25.1.8937393"
 
       - name: Setup Unity
-        uses: grovegs/actions/.github/actions/setup-unity@v1.14.1
+        uses: grovegs/actions/.github/actions/setup-unity@v1
         with:
           project: ./MyGame
           unity-modules: android
 
       - name: Build Android
-        uses: grovegs/actions/.github/actions/build-unity@v1.14.1
+        uses: grovegs/actions/.github/actions/build-unity@v1
         with:
           project: ./MyGame
           version: 1.0.0
@@ -126,23 +126,23 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: grovegs/actions/.github/actions/setup-dotnet@v1.14.1
+        uses: grovegs/actions/.github/actions/setup-dotnet@v1
         with:
           global-json-file: ./MyGame/global.json
 
       - name: Setup Xcode
-        uses: grovegs/actions/.github/actions/setup-xcode@v1.14.1
+        uses: grovegs/actions/.github/actions/setup-xcode@v1
         with:
           xcode-version: "26.2"
 
       - name: Setup Godot
-        uses: grovegs/actions/.github/actions/setup-godot@v1.14.1
+        uses: grovegs/actions/.github/actions/setup-godot@v1
         with:
           global-json-file: ./MyGame/global.json
           target-platforms: iOS
 
       - name: Build iOS
-        uses: grovegs/actions/.github/actions/build-godot@v1.14.1
+        uses: grovegs/actions/.github/actions/build-godot@v1
         with:
           project: ./MyGame
           global-json-file: ./MyGame/global.json
@@ -175,18 +175,18 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: grovegs/actions/.github/actions/setup-dotnet@v1.14.1
+        uses: grovegs/actions/.github/actions/setup-dotnet@v1
         with:
           global-json-file: ./global.json
 
       - name: Test
-        uses: grovegs/actions/.github/actions/test-dotnet@v1.14.1
+        uses: grovegs/actions/.github/actions/test-dotnet@v1
         with:
           project: ./MyLibrary
           configuration: Debug
 
       - name: Build
-        uses: grovegs/actions/.github/actions/build-dotnet@v1.14.1
+        uses: grovegs/actions/.github/actions/build-dotnet@v1
         with:
           project: ./MyLibrary
           configuration: Release
@@ -194,7 +194,7 @@ jobs:
 
       - name: Pack
         id: pack
-        uses: grovegs/actions/.github/actions/pack-dotnet@v1.14.1
+        uses: grovegs/actions/.github/actions/pack-dotnet@v1
         with:
           project: ./MyLibrary
           configuration: Release
@@ -202,7 +202,7 @@ jobs:
           name: MyLibrary
 
       - name: Publish to NuGet
-        uses: grovegs/actions/.github/actions/publish-nuget@v1.14.1
+        uses: grovegs/actions/.github/actions/publish-nuget@v1
         with:
           file: ${{ steps.pack.outputs.package }}
           api-key: ${{ secrets.NUGET_API_KEY }}
@@ -216,7 +216,7 @@ publish-nuget:
   permissions:
     id-token: write
   steps:
-    - uses: grovegs/actions/.github/actions/publish-nuget@v1.14.1
+    - uses: grovegs/actions/.github/actions/publish-nuget@v1
       with:
         artifact: nuget-package
         user: ${{ secrets.NUGET_USER }}
@@ -479,13 +479,13 @@ jobs:
 
       - name: Bump Version
         id: bump
-        uses: grovegs/actions/.github/actions/bump-version@v1.14.1
+        uses: grovegs/actions/.github/actions/bump-version@v1
         with:
           version-type: ${{ inputs.version-type }}
 
       - name: Generate Changelog
         id: changelog
-        uses: grovegs/actions/.github/actions/generate-changelog@v1.14.1
+        uses: grovegs/actions/.github/actions/generate-changelog@v1
 
   build-unity:
     needs: prepare
@@ -497,14 +497,14 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup
-        uses: grovegs/actions/.github/actions/setup-unity@v1.14.1
+        uses: grovegs/actions/.github/actions/setup-unity@v1
         with:
           project: ./Game
           unity-modules: ${{ matrix.platform == 'Android' && 'android' || 'ios' }}
 
       - name: Build
         id: build
-        uses: grovegs/actions/.github/actions/build-unity@v1.14.1
+        uses: grovegs/actions/.github/actions/build-unity@v1
         with:
           project: ./Game
           platform: ${{ matrix.platform }}
@@ -516,7 +516,7 @@ jobs:
           # Signing inputs of each platform, as above
 
       - name: Upload Build
-        uses: grovegs/actions/.github/actions/upload-artifact@v1.14.1
+        uses: grovegs/actions/.github/actions/upload-artifact@v1
         with:
           name: build-${{ matrix.platform }}
           path: ${{ steps.build.outputs.file }}
@@ -528,14 +528,14 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Download Artifacts
-        uses: grovegs/actions/.github/actions/download-artifact@v1.14.1
+        uses: grovegs/actions/.github/actions/download-artifact@v1
         with:
           pattern: build-*
           path: ./builds
           merge-multiple: true
 
       - name: Create GitHub Release
-        uses: grovegs/actions/.github/actions/publish-github@v1.14.1
+        uses: grovegs/actions/.github/actions/publish-github@v1
         with:
           title: "Release v${{ needs.prepare.outputs.version }}"
           version: "v${{ needs.prepare.outputs.version }}"
@@ -549,7 +549,7 @@ jobs:
 ```yaml
 - name: Publish to Firebase
   if: github.ref == 'refs/heads/develop'
-  uses: grovegs/actions/.github/actions/publish-firebase@v1.14.1
+  uses: grovegs/actions/.github/actions/publish-firebase@v1
   with:
     file: ${{ steps.build.outputs.file }}
     app-id: ${{ secrets.FIREBASE_APP_ID_ANDROID }}
@@ -557,7 +557,7 @@ jobs:
 
 - name: Publish to TestFlight
   if: github.ref == 'refs/heads/main'
-  uses: grovegs/actions/.github/actions/publish-testflight@v1.14.1
+  uses: grovegs/actions/.github/actions/publish-testflight@v1
   with:
     file: ${{ steps.build.outputs.file }}
     api-key: ${{ secrets.APPLE_API_KEY }}
@@ -583,7 +583,7 @@ All pack actions follow a consistent pattern:
 ```yaml
 - name: Pack Project
   id: pack
-  uses: grovegs/actions/.github/actions/pack-dotnet@v1.14.1
+  uses: grovegs/actions/.github/actions/pack-dotnet@v1
   with:
     project: ./MyLibrary
     configuration: Release
@@ -648,7 +648,7 @@ IOS_PROVISIONING_PROFILE: Base64-encoded .mobileprovision file
 **Solution:** Enable caching in build-unity action:
 
 ```yaml
-- uses: grovegs/actions/.github/actions/build-unity@v1.14.1
+- uses: grovegs/actions/.github/actions/build-unity@v1
   with:
     # next to your other inputs
     cache: true
