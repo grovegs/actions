@@ -15,10 +15,22 @@ inputs:
         description: Optional symbols to define during the build.
         required: false
     platform:
-        description: The target platform for an app that is signed and packed. The supported value is iOS. Leave it out for every other project.
+        description: The target platform for an app that is signed and packed. Supported values are Android and iOS. Leave it out for every other project.
         required: false
     filename:
         description: The name of the output file of the build without its extension. Required with a platform.
+        required: false
+    android-keystore:
+        description: The Base64-encoded Android keystore used for signing.
+        required: false
+    android-keystore-user:
+        description: The alias of the key in the Android keystore.
+        required: false
+    android-keystore-password:
+        description: The password for the Android keystore and its key.
+        required: false
+    android-format:
+        description: The Android build format to use. Supported values are apk or aab. The default is apk.
         required: false
     ios-certificate:
         description: The Base64-encoded iOS distribution certificate in p12 format used for signing.
@@ -48,6 +60,10 @@ runs:
               DEFINE_SYMBOLS: ${{ inputs.define-symbols }}
               PLATFORM: ${{ inputs.platform }}
               FILENAME: ${{ inputs.filename }}
+              ANDROID_KEYSTORE: ${{ inputs.android-keystore }}
+              ANDROID_KEYSTORE_USER: ${{ inputs.android-keystore-user }}
+              ANDROID_KEYSTORE_PASSWORD: ${{ inputs.android-keystore-password }}
+              ANDROID_FORMAT: ${{ inputs.android-format }}
               IOS_CERTIFICATE: ${{ inputs.ios-certificate }}
               IOS_CERTIFICATE_PASSWORD: ${{ inputs.ios-certificate-password }}
               IOS_PROVISIONING_PROFILE: ${{ inputs.ios-provisioning-profile }}

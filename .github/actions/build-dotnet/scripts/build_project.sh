@@ -27,6 +27,20 @@ case "${PLATFORM:-}" in
       fi
     done
     ;;
+  "Android")
+    for name in FILENAME ANDROID_KEYSTORE ANDROID_KEYSTORE_USER ANDROID_KEYSTORE_PASSWORD; do
+      if [ -z "${!name:-}" ]; then
+        echo "::error::${name} is required for Android builds"
+        exit 1
+      fi
+    done
+
+    ANDROID_FORMAT="${ANDROID_FORMAT:-apk}"
+    if [ "${ANDROID_FORMAT}" != "apk" ] && [ "${ANDROID_FORMAT}" != "aab" ]; then
+      echo "::error::Unsupported Android format: ${ANDROID_FORMAT}"
+      exit 1
+    fi
+    ;;
   *)
     echo "::error::Unsupported platform: ${PLATFORM}"
     exit 1
@@ -65,6 +79,30 @@ if [ "${PLATFORM:-}" = "iOS" ]; then
   rm -rf "${APP_DIR}"
   # Signed afterwards, because the SDK looks for the profile and certificate among those of the user.
   BUILD_ARGS+=(--runtime ios-arm64 --output "${APP_DIR}" -p:EnableCodeSigning=false)
+elif [ "${PLATFORM:-}" = "Android" ]; then
+  BUILD_DIR="${RUNNER_TEMP}/builds/android"
+  APP_DIR="${BUILD_DIR}/app"
+  KEYSTORE_FILE="${RUNNER_TEMP}/android.keystore"
+  rm -rf "${APP_DIR}"
+  mkdir -p "${BUILD_DIR}"
+  trap 'rm -f "${KEYSTORE_FILE}"' EXIT
+
+  if ! (umask 077 && printf "%s" "${ANDROID_KEYSTORE}" | base64 --decode > "${KEYSTORE_FILE}"); then
+    echo "::error::Failed to decode the Android keystore"
+    exit 1
+  fi
+
+  export ANDROID_KEYSTORE_PASSWORD
+  BUILD_ARGS+=(
+    -t:SignAndroidPackage
+    --output "${APP_DIR}"
+    "-p:AndroidPackageFormat=${ANDROID_FORMAT}"
+    -p:AndroidKeyStore=true
+    "-p:AndroidSigningKeyStore=${KEYSTORE_FILE}"
+    "-p:AndroidSigningKeyAlias=${ANDROID_KEYSTORE_USER}"
+    -p:AndroidSigningKeyPass=env:ANDROID_KEYSTORE_PASSWORD
+    -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD
+  )
 fi
 
 {
@@ -98,4 +136,17 @@ if [ "${PLATFORM:-}" = "iOS" ]; then
   chmod +x "${GITHUB_ACTION_PATH}/scripts/sign_ios.sh"
   APP="${APP}" "${GITHUB_ACTION_PATH}/scripts/sign_ios.sh"
   rm -rf "${APP_DIR}"
+elif [ "${PLATFORM:-}" = "Android" ]; then
+  APP="$(find "${APP_DIR}" -maxdepth 1 -name "*-Signed.${ANDROID_FORMAT}" -type f | head -1)"
+
+  if [ -z "${APP}" ]; then
+    echo "::error::The build made no signed Android app"
+    exit 1
+  fi
+
+  FILE="${BUILD_DIR}/${FILENAME}.${ANDROID_FORMAT}"
+  mv -f "${APP}" "${FILE}"
+  rm -rf "${APP_DIR}"
+  echo "file=${FILE}" >> "${GITHUB_OUTPUT}"
+  echo "::notice::Signed Android app: ${FILE}"
 fi
