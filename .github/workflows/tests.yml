@@ -156,6 +156,14 @@ jobs:
                   java-version: "17"
                   android-packages: "platform-tools platforms;android-34 build-tools;34.0.0"
 
+            - name: ✅ Verify Android SDK
+              shell: bash
+              run: |
+                  if [ ! -d "${ANDROID_HOME}/platforms/android-34" ]; then
+                    echo "::error::The Android SDK is not in ${ANDROID_HOME}"
+                    exit 1
+                  fi
+
     test-xcode-setup:
         name: Test Xcode Setup
         runs-on: macos-latest
@@ -506,6 +514,10 @@ jobs:
             - name: 🧪 Test .NET iOS Build
               shell: bash
               run: bash .github/tests/test_build_dotnet_ios.sh
+
+            - name: 🧪 Test .NET Android Build
+              shell: bash
+              run: bash .github/tests/test_build_dotnet_android.sh
 
     test-delete-stale-branches:
         name: Test Delete Stale Branches

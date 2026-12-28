@@ -13,7 +13,10 @@ fi
 
 echo "::notice::Configuring Android environment variables and PATH"
 
-if [[ "${RUNNER_OS}" == "macOS" ]]; then
+# setup-android installs into the SDK the machine already has, and says where that is.
+if [ -n "${ANDROID_HOME:-}" ]; then
+  :
+elif [[ "${RUNNER_OS}" == "macOS" ]]; then
   ANDROID_HOME="${HOME}/Library/Android/sdk"
 elif [[ "${RUNNER_OS}" == "Linux" ]]; then
   ANDROID_HOME="${HOME}/Android/Sdk"

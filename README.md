@@ -263,9 +263,9 @@ publish-nuget:
 
 **build-dotnet** - Build .NET projects
 
-- Inputs: `project`, `configuration`, `version`, `define-symbols`, `platform`, `filename`, `ios-certificate`, `ios-certificate-password`, `ios-provisioning-profile`
+- Inputs: `project`, `configuration`, `version`, `define-symbols`, `platform`, `filename`, `android-keystore`, `android-keystore-user`, `android-keystore-password`, `android-format`, `ios-certificate`, `ios-certificate-password`, `ios-provisioning-profile`
 - Outputs: `file`
-- Supports: any .NET project, and iOS apps (IPA) with `platform: iOS`, which needs a macOS runner with the `ios` workload
+- Supports: any .NET project, Android apps (APK, AAB) with `platform: Android`, which needs the `android` workload and `setup-android`, and iOS apps (IPA) with `platform: iOS`, which needs a macOS runner with the `ios` workload
 - Whether the IPA is for testers or the App Store depends on the profile. It must list the certificate and match the app's bundle id. Apps with extensions are not supported.
 
 **build-godot** - Build Godot projects for mobile platforms
