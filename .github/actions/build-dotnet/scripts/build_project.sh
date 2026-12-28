@@ -92,7 +92,6 @@ elif [ "${PLATFORM:-}" = "Android" ]; then
     exit 1
   fi
 
-  # The SDK reads the password from the environment, so it is in no argument and no log.
   export ANDROID_KEYSTORE_PASSWORD
   BUILD_ARGS+=(
     -t:SignAndroidPackage

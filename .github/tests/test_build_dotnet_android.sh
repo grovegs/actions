@@ -15,7 +15,6 @@ export TEST_LOG="${WORK}/build"
 mkdir "${RUNNER_TEMP}" "${PROJECT_DIR}" "${WORK}/bin"
 touch "${PROJECT_DIR}/Test.csproj"
 
-# Stands in for the SDK, whose Android workload takes minutes to install.
 cat > "${WORK}/bin/dotnet" << 'EOF'
 #!/usr/bin/env bash
 echo "$*" > "${TEST_LOG}.arguments"
