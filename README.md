@@ -263,7 +263,7 @@ publish-nuget:
 
 **build-dotnet** - Build .NET projects
 
-- Inputs: `project`, `configuration`, `version`, `define-symbols`, `platform`, `filename`, `android-keystore`, `android-keystore-user`, `android-keystore-password`, `android-format`, `ios-certificate`, `ios-certificate-password`, `ios-provisioning-profile`
+- Inputs: `project`, `configuration`, `version`, `define-symbols`, `platform`, `filename`, `android-keystore`, `android-keystore-user`, `android-keystore-password`, `android-format`, `ios-certificate`, `ios-certificate-password`, `ios-provisioning-profile`, `ios-uses-non-exempt-encryption`
 - Outputs: `file`
 - Supports: any .NET project, Android apps (APK, AAB) with `platform: Android`, which needs the `android` workload and `setup-android`, and iOS apps (IPA) with `platform: iOS`, which needs a macOS runner with the `ios` workload
 - Whether the IPA is for testers or the App Store depends on the profile. It must list the certificate and match the app's bundle id. Apps with extensions are not supported.
@@ -276,7 +276,7 @@ publish-nuget:
 
 **build-unity** - Build Unity projects using Build Profiles
 
-- Inputs: `project`, `version`, `platform`, `configuration`, `filename`, `profile-name`, `unity-email`, `unity-password`, `unity-license-key`, `unity-path`, `android-keystore`, `android-keystore-user`, `android-keystore-password`, `android-format`, `ios-team-id`, `ios-certificate`, `ios-certificate-password`, `ios-provisioning-profile`, `ios-export-method`, `build-method`, `cache`, `timeout`, `unity-accelerator`
+- Inputs: `project`, `version`, `platform`, `configuration`, `filename`, `profile-name`, `unity-email`, `unity-password`, `unity-license-key`, `unity-path`, `android-keystore`, `android-keystore-user`, `android-keystore-password`, `android-format`, `ios-team-id`, `ios-certificate`, `ios-certificate-password`, `ios-provisioning-profile`, `ios-export-method`, `ios-uses-non-exempt-encryption`, `build-method`, `cache`, `timeout`, `unity-accelerator`
 - Outputs: `file`, `provenance`
 - Supports: Android (APK/AAB), iOS (IPA)
 - Returns the Unity license when the build ends, even when it fails or is cancelled

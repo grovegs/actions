@@ -108,6 +108,18 @@ write_profile expired com.example.test 2020-01-01T00:00:00Z
 
 expect_signed exact
 expect_signed wildcard
+if plutil -extract ITSAppUsesNonExemptEncryption raw "${WORK}/ipa/Payload/Test.app/Info.plist" > /dev/null 2>&1; then
+  fail "Answered the encryption question without being asked to"
+fi
+for answer in true false; do
+  export IOS_USES_NON_EXEMPT_ENCRYPTION="${answer}"
+  expect_signed exact
+  [ "$(plutil -extract ITSAppUsesNonExemptEncryption raw "${WORK}/ipa/Payload/Test.app/Info.plist" 2> /dev/null)" = "${answer}" ] \
+    || fail "The app does not have the encryption answer: ${answer}"
+done
+export IOS_USES_NON_EXEMPT_ENCRYPTION=maybe
+expect_rejected listed exact "Invalid ios-uses-non-exempt-encryption"
+unset IOS_USES_NON_EXEMPT_ENCRYPTION
 expect_rejected listed foreign "is for com.example.game"
 expect_rejected listed expired "profile has expired"
 expect_rejected other exact "does not list the certificate"

@@ -130,6 +130,10 @@ ditto "${APP}" "${SIGNED_APP}"
 cp "${PROFILE_FILE}" "${SIGNED_APP}/embedded.mobileprovision"
 chmod 644 "${SIGNED_APP}/embedded.mobileprovision"
 
+if [ -n "${IOS_USES_NON_EXEMPT_ENCRYPTION:-}" ]; then
+  plutil -replace ITSAppUsesNonExemptEncryption -bool "${IOS_USES_NON_EXEMPT_ENCRYPTION}" "${SIGNED_APP}/Info.plist"
+fi
+
 # The outside seals the inside, so libraries are signed first.
 while IFS= read -r -d '' library; do
   codesign --force --sign "${IDENTITY}" "${library}"
