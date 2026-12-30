@@ -26,6 +26,11 @@ case "${PLATFORM:-}" in
         exit 1
       fi
     done
+
+    if [ -n "${IOS_USES_NON_EXEMPT_ENCRYPTION:-}" ] && [ "${IOS_USES_NON_EXEMPT_ENCRYPTION}" != "true" ] && [ "${IOS_USES_NON_EXEMPT_ENCRYPTION}" != "false" ]; then
+      echo "::error::Invalid ios-uses-non-exempt-encryption: ${IOS_USES_NON_EXEMPT_ENCRYPTION}. Supported values: true, false"
+      exit 1
+    fi
     ;;
   "Android")
     for name in FILENAME ANDROID_KEYSTORE ANDROID_KEYSTORE_USER ANDROID_KEYSTORE_PASSWORD; do

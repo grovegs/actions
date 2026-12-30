@@ -66,6 +66,9 @@ inputs:
     ios-export-method:
         description: iOS export method such as ad-hoc for Firebase/testing or app-store for App Store/TestFlight.
         required: false
+    ios-uses-non-exempt-encryption:
+        description: The answer to the export compliance question of App Store Connect, true or false. With false, a TestFlight build is ready to test without a visit to App Store Connect. Leave it out to keep what the app says itself.
+        required: false
     build-method:
         description: Custom build method to use such as MyNamespace.MyClass.MyBuildMethod.
         required: false
@@ -135,6 +138,7 @@ runs:
               IOS_CERTIFICATE_PASSWORD: ${{ inputs.ios-certificate-password }}
               IOS_PROVISIONING_PROFILE: ${{ inputs.ios-provisioning-profile }}
               IOS_EXPORT_METHOD: ${{ inputs.ios-export-method }}
+              IOS_USES_NON_EXEMPT_ENCRYPTION: ${{ inputs.ios-uses-non-exempt-encryption }}
               BUILD_METHOD: ${{ inputs.build-method }}
               CACHE_ENABLED: ${{ inputs.cache }}
               BUILD_TIMEOUT: ${{ inputs.timeout }}

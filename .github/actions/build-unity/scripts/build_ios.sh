@@ -69,6 +69,11 @@ if [[ ! "${IOS_EXPORT_METHOD}" =~ ^(ad-hoc|app-store|development|enterprise)$ ]]
   exit 1
 fi
 
+if [ -n "${IOS_USES_NON_EXEMPT_ENCRYPTION:-}" ] && [ "${IOS_USES_NON_EXEMPT_ENCRYPTION}" != "true" ] && [ "${IOS_USES_NON_EXEMPT_ENCRYPTION}" != "false" ]; then
+  echo "::error::Invalid ios-uses-non-exempt-encryption: ${IOS_USES_NON_EXEMPT_ENCRYPTION}. Supported values: true, false"
+  exit 1
+fi
+
 if [[ ! "${IOS_TEAM_ID}" =~ ^[A-Z0-9]{10}$ ]]; then
   echo "::warning::iOS Team ID format appears invalid. Expected 10 uppercase alphanumeric characters."
 fi
@@ -230,6 +235,14 @@ if ! run_unity_build iOS "${BUILD_METHOD_NAME}" "${LOG_FILE}" "${UNITY_ARGS[@]}"
 fi
 
 echo "::notice::Unity build completed successfully"
+
+if [ -n "${IOS_USES_NON_EXEMPT_ENCRYPTION:-}" ]; then
+  if ! plutil -replace ITSAppUsesNonExemptEncryption -bool "${IOS_USES_NON_EXEMPT_ENCRYPTION}" "${XCODE_PROJECT_DIR}/Info.plist"; then
+    echo "::error::Failed to write the encryption answer to ${XCODE_PROJECT_DIR}/Info.plist"
+    exit 1
+  fi
+  echo "::notice::Uses non-exempt encryption: ${IOS_USES_NON_EXEMPT_ENCRYPTION}"
+fi
 
 echo "::notice::Looking for Xcode project..."
 
