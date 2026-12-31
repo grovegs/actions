@@ -180,45 +180,6 @@ jobs:
                   "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify "${FILE}"
                   "${ANDROID_HOME}/build-tools/34.0.0/aapt2" dump badging "${FILE}" | grep "versionName='1.2.3'"
 
-    probe-godot-ios:
-        name: Probe Godot iOS
-        runs-on: macos-latest
-        steps:
-            - uses: actions/checkout@v7
-            - uses: ./.github/actions/setup-dotnet
-              with:
-                  global-json-file: sandbox/GodotApplication/global.json
-            - uses: ./.github/actions/setup-godot
-              with:
-                  global-json-file: sandbox/GodotApplication/global.json
-                  target-platforms: iOS
-            - shell: bash
-              run: |
-                  cat >> sandbox/GodotApplication/export_presets.cfg << 'END'
-
-                  [preset.1]
-                  name="iOS"
-                  platform="iOS"
-                  runnable=false
-                  dedicated_server=false
-                  custom_features=""
-                  export_filter="all_resources"
-                  include_filter=""
-                  exclude_filter=""
-                  export_path=""
-                  script_export_mode=2
-                  [preset.1.options]
-                  application/app_store_team_id="ABCDE12345"
-                  application/bundle_identifier="com.grovegames.godotapplication"
-                  application/short_version=""
-                  application/version=""
-                  application/export_project_only=true
-                  architectures/arm64=true
-                  END
-                  mkdir -p "$HOME/.builds/ios"
-                  "$HOME/.godot/Godot_v4.3.app/Contents/MacOS/Godot" --headless --path sandbox/GodotApplication --export-release iOS "$HOME/.builds/ios/GodotApplication-1.2.3.ipa" || echo "exit $?"
-                  find "$HOME/.builds/ios" -maxdepth 2
-                  find "$HOME/.builds/ios" -name '*Info.plist' -maxdepth 2 -exec plutil -p {} \;
     test-unity-actions:
         name: Test Unity Actions
         runs-on: macos-latest
