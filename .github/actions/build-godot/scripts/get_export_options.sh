@@ -45,7 +45,5 @@ case "${PLATFORM}" in
     ;;
 esac
 
-{
-  echo "::notice::Setting export options: ${EXPORT_OPTIONS[*]}"
-  echo "export-options=${EXPORT_OPTIONS[*]}"
-} >> "${GITHUB_OUTPUT}"
+echo "::notice::Setting export options: ${EXPORT_OPTIONS[*]}"
+echo "export-options=${EXPORT_OPTIONS[*]}" >> "${GITHUB_OUTPUT}"

@@ -124,6 +124,62 @@ jobs:
               with:
                   project: sandbox/GodotApplication
 
+    test-godot-build:
+        name: Test Godot Build
+        runs-on: ubuntu-latest
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+
+            - name: 🔧 Setup .NET
+              uses: ./.github/actions/setup-dotnet
+              with:
+                  global-json-file: sandbox/GodotApplication/global.json
+
+            - name: 🤖 Setup Android
+              uses: ./.github/actions/setup-android
+              with:
+                  java-version: "17"
+                  android-packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+
+            - name: 🎮 Setup Godot
+              uses: ./.github/actions/setup-godot
+              with:
+                  global-json-file: sandbox/GodotApplication/global.json
+                  target-platforms: Android
+
+            - name: 🔑 Create Test Keystore
+              id: keystore
+              shell: bash
+              run: |
+                  keytool -genkeypair -keystore "${RUNNER_TEMP}/test.keystore" -alias test -storepass testtest -keypass testtest \
+                    -dname "CN=Test" -keyalg RSA -keysize 2048 -validity 2
+                  echo "keystore=$(base64 -w 0 < "${RUNNER_TEMP}/test.keystore")" >> "${GITHUB_OUTPUT}"
+
+            - name: 🏗️ Build Godot Project
+              id: build-godot
+              uses: ./.github/actions/build-godot
+              with:
+                  project: sandbox/GodotApplication
+                  global-json-file: sandbox/GodotApplication/global.json
+                  version: 1.2.3
+                  platform: Android
+                  preset: Android
+                  configuration: Release
+                  filename: GodotApplication-test
+                  android-keystore: ${{ steps.keystore.outputs.keystore }}
+                  android-keystore-user: test
+                  android-keystore-password: testtest
+                  android-format: apk
+
+            - name: ✅ Verify Android App
+              shell: bash
+              env:
+                  FILE: ${{ steps.build-godot.outputs.file }}
+              run: |
+                  "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify "${FILE}"
+                  "${ANDROID_HOME}/build-tools/34.0.0/aapt2" dump badging "${FILE}" | grep "versionName='1.2.3'"
+
     test-unity-actions:
         name: Test Unity Actions
         runs-on: macos-latest

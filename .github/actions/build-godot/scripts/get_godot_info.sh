@@ -33,9 +33,9 @@ if [ "${PATCH}" = "0" ]; then
   VERSION="${MAJOR}.${MINOR}"
 fi
 
+echo "::notice::Godot version is ${VERSION}"
+echo "::notice::Godot stage is ${STAGE}"
 {
-  echo "::notice::Godot version is ${VERSION}"
-  echo "::notice::Godot stage is ${STAGE}"
   echo "version=${VERSION}"
   echo "stage=${STAGE}"
 } >> "${GITHUB_OUTPUT}"

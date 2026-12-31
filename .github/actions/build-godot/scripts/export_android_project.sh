@@ -126,7 +126,7 @@ case "${CONFIGURATION}" in
     export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="${KEYSTORE_FILE}"
     export GODOT_ANDROID_KEYSTORE_DEBUG_USER="${ANDROID_KEYSTORE_USER}"
     export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="${ANDROID_KEYSTORE_PASSWORD}"
-    if ! "${GODOT_EXECUTABLE}" --nologo --path "${PROJECT_DIR}" --rendering-driver vulkan --export-debug "${PRESET}" "${OUTPUT_FILE}"; then
+    if ! "${GODOT_EXECUTABLE}" --headless --path "${PROJECT_DIR}" --export-debug "${PRESET}" "${OUTPUT_FILE}"; then
       echo "::error::Godot export debug failed"
       exit 1
     fi
@@ -136,7 +136,7 @@ case "${CONFIGURATION}" in
     export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="${KEYSTORE_FILE}"
     export GODOT_ANDROID_KEYSTORE_RELEASE_USER="${ANDROID_KEYSTORE_USER}"
     export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${ANDROID_KEYSTORE_PASSWORD}"
-    if ! "${GODOT_EXECUTABLE}" --nologo --path "${PROJECT_DIR}" --rendering-driver vulkan --export-release "${PRESET}" "${OUTPUT_FILE}"; then
+    if ! "${GODOT_EXECUTABLE}" --headless --path "${PROJECT_DIR}" --export-release "${PRESET}" "${OUTPUT_FILE}"; then
       echo "::error::Godot export release failed"
       exit 1
     fi

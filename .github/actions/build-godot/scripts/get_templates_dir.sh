@@ -21,7 +21,5 @@ case "${RUNNER_OS}" in
     ;;
 esac
 
-{
-  echo "::notice::Templates directory set to: ${TEMPLATES_DIR}"
-  echo "templates-dir=${TEMPLATES_DIR}"
-} >> "${GITHUB_OUTPUT}"
+echo "::notice::Templates directory set to: ${TEMPLATES_DIR}"
+echo "templates-dir=${TEMPLATES_DIR}" >> "${GITHUB_OUTPUT}"

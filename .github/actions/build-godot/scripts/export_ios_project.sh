@@ -71,8 +71,7 @@ CERTIFICATE_FILE="${RUNNER_TEMP}/ios.p12"
 PROVISIONING_PROFILE_FILE="${RUNNER_TEMP}/profile.mobileprovision"
 PROVISIONING_DIR="${HOME}/Library/MobileDevice/Provisioning Profiles"
 KEYCHAIN_PASSWORD=$(openssl rand -base64 32)
-PROJECT_NAME="$(basename "${PROJECT_DIR}")"
-XCODEPROJ_FILE="${BUILDS_DIR}/${PROJECT_NAME}.xcodeproj"
+XCODEPROJ_FILE="${BUILDS_DIR}/${FILENAME}.xcodeproj"
 EXPORT_FILE="${BUILDS_DIR}/${FILENAME}.ipa"
 
 export DefineSymbols="${DEFINE_SYMBOLS:-}"
@@ -186,7 +185,7 @@ case "${CONFIGURATION}" in
   Debug)
     echo "::notice::Exporting debug build for iOS..."
     export GODOT_IOS_PROVISIONING_PROFILE_UUID_DEBUG="${IOS_PROVISIONING_PROFILE_UUID}"
-    if ! "${GODOT_EXECUTABLE}" --nologo --path "${PROJECT_DIR}" --rendering-driver vulkan --export-debug "${PRESET}" "${EXPORT_FILE}"; then
+    if ! "${GODOT_EXECUTABLE}" --headless --path "${PROJECT_DIR}" --export-debug "${PRESET}" "${EXPORT_FILE}"; then
       echo "::error::Godot export debug failed"
       exit 1
     fi
@@ -194,7 +193,7 @@ case "${CONFIGURATION}" in
   Release)
     echo "::notice::Exporting release build for iOS..."
     export GODOT_IOS_PROVISIONING_PROFILE_UUID_RELEASE="${IOS_PROVISIONING_PROFILE_UUID}"
-    if ! "${GODOT_EXECUTABLE}" --nologo --path "${PROJECT_DIR}" --rendering-driver vulkan --export-release "${PRESET}" "${EXPORT_FILE}"; then
+    if ! "${GODOT_EXECUTABLE}" --headless --path "${PROJECT_DIR}" --export-release "${PRESET}" "${EXPORT_FILE}"; then
       echo "::error::Godot export release failed"
       exit 1
     fi
@@ -207,10 +206,10 @@ esac
 
 echo "::notice::Godot export succeeded. xcodeproj file exported to: ${XCODEPROJ_FILE}"
 
-ARCHIVE_PATH="${BUILDS_DIR}/${PROJECT_NAME}.xcarchive"
-LAUNCH_SCREEN_FILE="${BUILDS_DIR}/${PROJECT_NAME}/Launch Screen.storyboard"
-SPLASH_IMAGE_FILE="${BUILDS_DIR}/${PROJECT_NAME}/Images.xcassets/SplashImage.imageset"
-EXPORT_OPTIONS_PLIST="${BUILDS_DIR}/${PROJECT_NAME}/export_options.plist"
+ARCHIVE_PATH="${BUILDS_DIR}/${FILENAME}.xcarchive"
+LAUNCH_SCREEN_FILE="${BUILDS_DIR}/${FILENAME}/Launch Screen.storyboard"
+SPLASH_IMAGE_FILE="${BUILDS_DIR}/${FILENAME}/Images.xcassets/SplashImage.imageset"
+EXPORT_OPTIONS_PLIST="${BUILDS_DIR}/${FILENAME}/export_options.plist"
 
 echo "::notice::Removing SplashImage and imageView from Launch Screen.storyboard..."
 
