@@ -124,6 +124,101 @@ jobs:
               with:
                   project: sandbox/GodotApplication
 
+    test-godot-build:
+        name: Test Godot Build
+        runs-on: ubuntu-latest
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+
+            - name: 🔧 Setup .NET
+              uses: ./.github/actions/setup-dotnet
+              with:
+                  global-json-file: sandbox/GodotApplication/global.json
+
+            - name: 🤖 Setup Android
+              uses: ./.github/actions/setup-android
+              with:
+                  java-version: "17"
+                  android-packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+
+            - name: 🎮 Setup Godot
+              uses: ./.github/actions/setup-godot
+              with:
+                  global-json-file: sandbox/GodotApplication/global.json
+                  target-platforms: Android
+
+            - name: 🔑 Create Test Keystore
+              id: keystore
+              shell: bash
+              run: |
+                  keytool -genkeypair -keystore "${RUNNER_TEMP}/test.keystore" -alias test -storepass testtest -keypass testtest \
+                    -dname "CN=Test" -keyalg RSA -keysize 2048 -validity 2
+                  echo "keystore=$(base64 -w 0 < "${RUNNER_TEMP}/test.keystore")" >> "${GITHUB_OUTPUT}"
+
+            - name: 🏗️ Build Godot Project
+              id: build-godot
+              uses: ./.github/actions/build-godot
+              with:
+                  project: sandbox/GodotApplication
+                  global-json-file: sandbox/GodotApplication/global.json
+                  version: 1.2.3
+                  platform: Android
+                  preset: Android
+                  configuration: Release
+                  filename: GodotApplication-test
+                  android-keystore: ${{ steps.keystore.outputs.keystore }}
+                  android-keystore-user: test
+                  android-keystore-password: testtest
+                  android-format: apk
+
+            - name: ✅ Verify Android App
+              shell: bash
+              env:
+                  FILE: ${{ steps.build-godot.outputs.file }}
+              run: |
+                  "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify "${FILE}"
+                  "${ANDROID_HOME}/build-tools/34.0.0/aapt2" dump badging "${FILE}" | grep "versionName='1.2.3'"
+
+    probe-godot-ios:
+        name: Probe Godot iOS
+        runs-on: macos-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: ./.github/actions/setup-dotnet
+              with:
+                  global-json-file: sandbox/GodotApplication/global.json
+            - uses: ./.github/actions/setup-godot
+              with:
+                  global-json-file: sandbox/GodotApplication/global.json
+                  target-platforms: iOS
+            - shell: bash
+              run: |
+                  cat >> sandbox/GodotApplication/export_presets.cfg << 'END'
+
+                  [preset.1]
+                  name="iOS"
+                  platform="iOS"
+                  runnable=false
+                  dedicated_server=false
+                  custom_features=""
+                  export_filter="all_resources"
+                  include_filter=""
+                  exclude_filter=""
+                  export_path=""
+                  script_export_mode=2
+                  [preset.1.options]
+                  application/app_store_team_id="ABCDE12345"
+                  application/bundle_identifier="com.grovegames.godotapplication"
+                  application/short_version=""
+                  application/version=""
+                  application/export_project_only=true
+                  architectures/arm64=true
+                  END
+                  mkdir -p "$HOME/.builds/ios"
+                  "$HOME/.godot/Godot_v4.3.app/Contents/MacOS/Godot" --headless --path sandbox/GodotApplication --export-release iOS "$HOME/.builds/ios/GodotApplication-1.2.3.ipa" || echo "exit $?"
+                  find "$HOME/.builds/ios" -maxdepth 2
+                  find "$HOME/.builds/ios" -name '*Info.plist' -maxdepth 2 -exec plutil -p {} \;
     test-unity-actions:
         name: Test Unity Actions
         runs-on: macos-latest
