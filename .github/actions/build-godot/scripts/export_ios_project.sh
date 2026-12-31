@@ -185,7 +185,7 @@ case "${CONFIGURATION}" in
   Debug)
     echo "::notice::Exporting debug build for iOS..."
     export GODOT_IOS_PROVISIONING_PROFILE_UUID_DEBUG="${IOS_PROVISIONING_PROFILE_UUID}"
-    if ! "${GODOT_EXECUTABLE}" --nologo --path "${PROJECT_DIR}" --rendering-driver vulkan --export-debug "${PRESET}" "${EXPORT_FILE}"; then
+    if ! "${GODOT_EXECUTABLE}" --headless --path "${PROJECT_DIR}" --export-debug "${PRESET}" "${EXPORT_FILE}"; then
       echo "::error::Godot export debug failed"
       exit 1
     fi
@@ -193,7 +193,7 @@ case "${CONFIGURATION}" in
   Release)
     echo "::notice::Exporting release build for iOS..."
     export GODOT_IOS_PROVISIONING_PROFILE_UUID_RELEASE="${IOS_PROVISIONING_PROFILE_UUID}"
-    if ! "${GODOT_EXECUTABLE}" --nologo --path "${PROJECT_DIR}" --rendering-driver vulkan --export-release "${PRESET}" "${EXPORT_FILE}"; then
+    if ! "${GODOT_EXECUTABLE}" --headless --path "${PROJECT_DIR}" --export-release "${PRESET}" "${EXPORT_FILE}"; then
       echo "::error::Godot export release failed"
       exit 1
     fi
