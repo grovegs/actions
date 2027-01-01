@@ -47,7 +47,9 @@ check() {
   local expected="$3"
 
   rm -f "${WORK}/track.json"
-  RELEASE_NOTES="${notes}" bash "${SCRIPT}" > "${WORK}/output" || { fail "${name}: did not publish"; return; }
+  RELEASE_NOTES="${notes}" bash "${SCRIPT}" > "${WORK}/output" || {
+    fail "${name}: did not publish"; return
+  }
   jq -e --arg expected "${expected}" '.releases[0].releaseNotes[0].text == $expected' "${WORK}/track.json" > /dev/null \
     || fail "${name}: sent other notes"
 }

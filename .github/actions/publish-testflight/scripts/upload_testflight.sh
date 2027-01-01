@@ -60,7 +60,7 @@ fi
 
 chmod 600 "${API_KEY_FILE}"
 
-FILE_SIZE=$(stat -f%z "${FILE}" 2>/dev/null || stat -c%s "${FILE}" 2>/dev/null || echo "unknown")
+FILE_SIZE=$(stat -f%z "${FILE}" 2> /dev/null || stat -c%s "${FILE}" 2> /dev/null || echo "unknown")
 FILE_SIZE_MB=$((FILE_SIZE / 1048576))
 echo "::notice::File size: ${FILE_SIZE_MB} MB"
 echo "::notice::Uploading IPA to TestFlight: ${FILE}"
@@ -92,12 +92,12 @@ while [ ${ATTEMPT} -le ${MAX_RETRIES} ]; do
 
   cat "${OUTPUT}"
 
-  if grep -q "500.*Internal Server Error" "${OUTPUT}" 2>/dev/null || \
-     grep -q "503.*Service Unavailable" "${OUTPUT}" 2>/dev/null || \
-     grep -q "502.*Bad Gateway" "${OUTPUT}" 2>/dev/null || \
-     grep -q "504.*Gateway Timeout" "${OUTPUT}" 2>/dev/null || \
-     grep -q "timeout" "${OUTPUT}" 2>/dev/null || \
-     grep -q "network.*error" "${OUTPUT}" 2>/dev/null; then
+  if grep -q "500.*Internal Server Error" "${OUTPUT}" 2> /dev/null \
+    || grep -q "503.*Service Unavailable" "${OUTPUT}" 2> /dev/null \
+    || grep -q "502.*Bad Gateway" "${OUTPUT}" 2> /dev/null \
+    || grep -q "504.*Gateway Timeout" "${OUTPUT}" 2> /dev/null \
+    || grep -q "timeout" "${OUTPUT}" 2> /dev/null \
+    || grep -q "network.*error" "${OUTPUT}" 2> /dev/null; then
     if [ ${ATTEMPT} -lt ${MAX_RETRIES} ]; then
       echo "::warning::Temporary server error, will retry"
       ATTEMPT=$((ATTEMPT + 1))
@@ -106,9 +106,9 @@ while [ ${ATTEMPT} -le ${MAX_RETRIES} ]; do
     fi
   fi
 
-  if grep -q "Invalid credentials" "${OUTPUT}" 2>/dev/null || \
-     grep -q "not found" "${OUTPUT}" 2>/dev/null || \
-     grep -q "Bundle ID" "${OUTPUT}" 2>/dev/null; then
+  if grep -q "Invalid credentials" "${OUTPUT}" 2> /dev/null \
+    || grep -q "not found" "${OUTPUT}" 2> /dev/null \
+    || grep -q "Bundle ID" "${OUTPUT}" 2> /dev/null; then
     echo "::error::Non-retryable error detected"
     echo "::error::Common causes:"
     echo "::error::  - Invalid API credentials"

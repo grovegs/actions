@@ -162,18 +162,18 @@ security import "${CERTIFICATE_FILE}" \
   -T /usr/bin/security \
   -T /usr/bin/productbuild \
   -A || {
-  echo "::error::Failed to import the .p12 certificate into the keychain"
-  exit 1
-}
+    echo "::error::Failed to import the .p12 certificate into the keychain"
+    exit 1
+  }
 
 security set-key-partition-list \
   -S apple-tool:,apple:,codesign: \
   -s \
   -k "${KEYCHAIN_PASSWORD}" \
   "${KEYCHAIN_FILE}" > /dev/null || {
-  echo "::error::Failed to allow codesign to use the keychain"
-  exit 1
-}
+    echo "::error::Failed to allow codesign to use the keychain"
+    exit 1
+  }
 
 echo "::notice::Copying provisioning profile to local directory..."
 cp "${PROVISIONING_PROFILE_FILE}" "${PROVISIONING_DIR}/${IOS_PROVISIONING_PROFILE_UUID}.mobileprovision" || {

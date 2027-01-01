@@ -318,9 +318,9 @@ publish-nuget:
 - Inputs: `project`, `folders`, `write`
 - `folders` checks folders without a project file, such as `Assets/Project*` in a Unity project, which has no checked-in `.csproj`. It covers spacing, line endings and encoding; code style and naming need a project file.
 
-**format-files** - Format YAML, JSON, Markdown, Shell scripts using Prettier
+**format-files** - Fix or check the format of YAML, JSON, Markdown, Shell scripts using Prettier
 
-- Inputs: `files`, `ignore-path`
+- Inputs: `files`, `ignore-path`, `write`
 
 ### Package Actions
 

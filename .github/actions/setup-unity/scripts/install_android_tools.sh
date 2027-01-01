@@ -122,7 +122,7 @@ configure_android_tools() {
     echo "::notice::✅ Using Unity's bundled NDK: ${ndk_path}"
     if [ -f "${ndk_path}/source.properties" ]; then
       local ndk_version
-      ndk_version=$(grep "Pkg.Revision" "${ndk_path}/source.properties" 2>/dev/null | cut -d'=' -f2 | tr -d ' ' || echo "Unknown")
+      ndk_version=$(grep "Pkg.Revision" "${ndk_path}/source.properties" 2> /dev/null | cut -d'=' -f2 | tr -d ' ' || echo "Unknown")
       echo "::notice::   Version: ${ndk_version}"
     fi
   elif [ -n "${NDK_HOME_VAR}" ] && [ -d "${NDK_HOME_VAR}" ]; then

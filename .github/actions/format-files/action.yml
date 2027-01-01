@@ -1,36 +1,28 @@
 name: Format Files
-description: Format various file types using Prettier including YAML, JSON, Markdown, CSS, HTML, JavaScript, TypeScript, and Shell scripts.
+description: Fixes or checks the format of various file types using Prettier including YAML, JSON, Markdown, CSS, HTML, JavaScript, TypeScript, and Shell scripts.
 
 inputs:
     files:
         description: File patterns to format such as **/*.{yml,yaml,json,md,js,ts,css,html,sh}
         required: true
     ignore-path:
-        description: Path to ignore file for excluding files from formatting
+        description: Path to ignore file for excluding files from the check
         required: false
         default: ""
+    write:
+        description: Set to false to fail on files that are not formatted instead of fixing them
+        required: false
+        default: "true"
 
 runs:
     using: composite
     steps:
-        - name: 📦 Install Prettier and Plugins
-          shell: bash
-          run: |
-              if ! command -v npm >/dev/null 2>&1; then
-                echo "::error::npm is not installed"
-                exit 1
-              fi
-
-              npm init -y
-              npm install prettier@latest prettier-plugin-sh@latest
-              echo "Installed packages:"
-              npm list prettier prettier-plugin-sh
-
         - name: 🎨 Format Files
           shell: bash
           env:
               FILES_PATTERN: ${{ inputs.files }}
               IGNORE_PATH: ${{ inputs.ignore-path }}
+              WRITE: ${{ inputs.write }}
           run: |
               chmod +x "${{ github.action_path }}/scripts/format_files.sh"
               "${{ github.action_path }}/scripts/format_files.sh"

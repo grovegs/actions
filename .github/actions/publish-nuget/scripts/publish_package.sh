@@ -66,7 +66,7 @@ while [ ${ATTEMPT} -le ${MAX_RETRIES} ]; do
 
   cat "${OUTPUT}"
 
-  if grep -q "409.*Conflict" "${OUTPUT}" 2>/dev/null; then
+  if grep -q "409.*Conflict" "${OUTPUT}" 2> /dev/null; then
     echo "::warning::Package version already exists"
     if [ "${SKIP_DUPLICATE}" = "true" ]; then
       echo "::notice::Skipping duplicate as configured"
@@ -76,16 +76,16 @@ while [ ${ATTEMPT} -le ${MAX_RETRIES} ]; do
     fi
   fi
 
-  if grep -q "401.*Unauthorized" "${OUTPUT}" 2>/dev/null || \
-     grep -q "403.*Forbidden" "${OUTPUT}" 2>/dev/null; then
+  if grep -q "401.*Unauthorized" "${OUTPUT}" 2> /dev/null \
+    || grep -q "403.*Forbidden" "${OUTPUT}" 2> /dev/null; then
     echo "::error::Authentication failed - check the API key, or the nuget.org trusted publishing policy for this repository and workflow file"
     rm -f "${OUTPUT}"
     break
   fi
 
-  if grep -q "500" "${OUTPUT}" 2>/dev/null || \
-     grep -q "503" "${OUTPUT}" 2>/dev/null || \
-     grep -q "timeout" "${OUTPUT}" 2>/dev/null; then
+  if grep -q "500" "${OUTPUT}" 2> /dev/null \
+    || grep -q "503" "${OUTPUT}" 2> /dev/null \
+    || grep -q "timeout" "${OUTPUT}" 2> /dev/null; then
     if [ ${ATTEMPT} -lt ${MAX_RETRIES} ]; then
       echo "::warning::Server error, will retry"
       ATTEMPT=$((ATTEMPT + 1))

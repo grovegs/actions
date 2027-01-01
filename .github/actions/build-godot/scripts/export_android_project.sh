@@ -152,6 +152,6 @@ if [ ! -f "${OUTPUT_FILE}" ]; then
   exit 1
 fi
 
-FILE_SIZE=$(stat -f%z "${OUTPUT_FILE}" 2>/dev/null || stat -c%s "${OUTPUT_FILE}" 2>/dev/null || echo "unknown")
+FILE_SIZE=$(stat -f%z "${OUTPUT_FILE}" 2> /dev/null || stat -c%s "${OUTPUT_FILE}" 2> /dev/null || echo "unknown")
 echo "::notice::Build completed successfully: ${OUTPUT_FILE} (${FILE_SIZE} bytes)"
 echo "file=${OUTPUT_FILE}" >> "${GITHUB_OUTPUT}"

@@ -47,4 +47,5 @@ jobs:
               uses: ./.github/actions/format-files
               with:
                   files: "**/*.{yml,yaml,json,md,sh}"
+                  write: false
                   ignore-path: ".gitignore"

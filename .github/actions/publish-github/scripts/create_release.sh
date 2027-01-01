@@ -102,24 +102,24 @@ while [ ${ATTEMPT} -le ${MAX_RETRIES} ]; do
 
   cat "${OUTPUT}"
 
-  if grep -q "already_exists" "${OUTPUT}" 2>/dev/null || \
-     grep -q "Release.*already exists" "${OUTPUT}" 2>/dev/null; then
+  if grep -q "already_exists" "${OUTPUT}" 2> /dev/null \
+    || grep -q "Release.*already exists" "${OUTPUT}" 2> /dev/null; then
     echo "::warning::Release already exists"
     SUCCESS=true
     rm -f "${OUTPUT}"
     break
   fi
 
-  if grep -q "Bad credentials" "${OUTPUT}" 2>/dev/null || \
-     grep -q "401" "${OUTPUT}" 2>/dev/null; then
+  if grep -q "Bad credentials" "${OUTPUT}" 2> /dev/null \
+    || grep -q "401" "${OUTPUT}" 2> /dev/null; then
     echo "::error::Authentication failed - invalid GH_TOKEN"
     rm -f "${OUTPUT}"
     break
   fi
 
-  if grep -q "500" "${OUTPUT}" 2>/dev/null || \
-     grep -q "503" "${OUTPUT}" 2>/dev/null || \
-     grep -q "timeout" "${OUTPUT}" 2>/dev/null; then
+  if grep -q "500" "${OUTPUT}" 2> /dev/null \
+    || grep -q "503" "${OUTPUT}" 2> /dev/null \
+    || grep -q "timeout" "${OUTPUT}" 2> /dev/null; then
     if [ ${ATTEMPT} -lt ${MAX_RETRIES} ]; then
       echo "::warning::Server error, will retry"
       ATTEMPT=$((ATTEMPT + 1))
