@@ -24,6 +24,7 @@ check() {
   echo "✓ ${name}"
 }
 
+export WRITE=false
 printf '{ "a": 1 }\n' > good.json
 printf 'if true; then\n  echo "a"\nfi\n' > good.sh
 check 0 "Formatted files pass" "**/*.{json,sh}"
@@ -45,7 +46,7 @@ check 1 "A file that cannot be read fails" "broken.json"
 
 check 1 "An empty pattern fails" ""
 
-export WRITE=true
+unset WRITE
 check 0 "Writing fixes an unformatted file" "bad.json"
 check 1 "Writing fails on a file that cannot be read" "broken.json"
 export WRITE=false

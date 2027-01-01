@@ -1,18 +1,18 @@
 name: Format Files
-description: Checks or fixes the format of various file types using Prettier including YAML, JSON, Markdown, CSS, HTML, JavaScript, TypeScript, and Shell scripts.
+description: Fixes or checks the format of various file types using Prettier including YAML, JSON, Markdown, CSS, HTML, JavaScript, TypeScript, and Shell scripts.
 
 inputs:
     files:
-        description: File patterns to check such as **/*.{yml,yaml,json,md,js,ts,css,html,sh}
+        description: File patterns to format such as **/*.{yml,yaml,json,md,js,ts,css,html,sh}
         required: true
     ignore-path:
         description: Path to ignore file for excluding files from the check
         required: false
         default: ""
     write:
-        description: Set to true to fix the files instead of checking them
+        description: Set to false to fail on files that are not formatted instead of fixing them
         required: false
-        default: "false"
+        default: "true"
 
 runs:
     using: composite

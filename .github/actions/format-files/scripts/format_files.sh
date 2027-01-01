@@ -22,9 +22,9 @@ trap 'rm -rf "${INSTALL_DIR}"' EXIT
 npm install --prefix "${INSTALL_DIR}" --no-audit --no-fund --loglevel=error \
   "prettier@${PRETTIER_VERSION}" "prettier-plugin-sh@${PLUGIN_SH_VERSION}"
 
-MODE="--check"
-if [ "${WRITE:-false}" = "true" ]; then
-  MODE="--write"
+MODE="--write"
+if [ "${WRITE:-true}" = "false" ]; then
+  MODE="--check"
 fi
 
 PRETTIER_ARGS=(

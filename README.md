@@ -317,7 +317,7 @@ publish-nuget:
 
 - Inputs: `project`
 
-**format-files** - Check or fix the format of YAML, JSON, Markdown, Shell scripts using Prettier
+**format-files** - Fix or check the format of YAML, JSON, Markdown, Shell scripts using Prettier
 
 - Inputs: `files`, `ignore-path`, `write`
 
