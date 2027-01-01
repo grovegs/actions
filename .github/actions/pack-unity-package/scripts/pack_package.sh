@@ -98,6 +98,8 @@ if [ -n "${PACKAGE_SKILLS:-}" ]; then
     fi
 
     TARGET_SKILL="${PACKAGE_PATH}/Skills~/$(basename "${skill_dir}")/SKILL.md"
+    # A reference that is gone from the source must not stay in the package.
+    rm -rf "$(dirname "${TARGET_SKILL}")"
     mkdir -p "$(dirname "${TARGET_SKILL}")"
     cp "${skill_dir}/SKILL.md" "${TARGET_SKILL}"
 
@@ -110,6 +112,18 @@ if [ -n "${PACKAGE_SKILLS:-}" ]; then
 
     echo "  ✓ Wrote ${TARGET_SKILL}"
     MODIFIED_FILES="${MODIFIED_FILES} ${TARGET_SKILL}"
+
+    # The other Markdown files are references that SKILL.md links to. unity.md and godot.md are not: one is part of SKILL.md, the other is for another engine.
+    for reference in "${skill_dir}"/*.md; do
+      case "$(basename "${reference}")" in
+        SKILL.md | unity.md | godot.md) continue ;;
+      esac
+
+      TARGET_REFERENCE="$(dirname "${TARGET_SKILL}")/$(basename "${reference}")"
+      cp "${reference}" "${TARGET_REFERENCE}"
+      echo "  ✓ Wrote ${TARGET_REFERENCE}"
+      MODIFIED_FILES="${MODIFIED_FILES} ${TARGET_REFERENCE}"
+    done
   done
 fi
 
