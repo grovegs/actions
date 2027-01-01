@@ -242,7 +242,14 @@ fi
 
 echo "Uploaded version code: ${VERSION_CODE}"
 
-if [ "$(jq -rn --arg notes "${RELEASE_NOTES}" '$notes | length')" -gt 500 ]; then
+# Google Play counts UTF-16 units, so most emoji count twice.
+SHORT_NOTES=$(jq -rn --arg notes "${RELEASE_NOTES}" '
+  reduce ($notes | explode[]) as $char ({length: 0, text: []};
+    .length += (if $char > 65535 then 2 else 1 end)
+    | if .length <= 500 then .text += [$char] else . end)
+  | .text | implode')
+
+if [ "${SHORT_NOTES}" != "$(printf '%s' "${RELEASE_NOTES}")" ]; then
   echo "::warning::Release notes are longer than 500 characters and will be truncated"
 fi
 
@@ -251,14 +258,14 @@ TRACK_BODY=$(jq -cn \
   --arg status "${STATUS}" \
   --arg version_code "${VERSION_CODE}" \
   --arg fraction "${USER_FRACTION}" \
-  --arg notes "${RELEASE_NOTES}" \
+  --arg notes "${SHORT_NOTES}" \
   --arg language "${RELEASE_NOTES_LANGUAGE}" \
   '{
     track: $track,
     releases: [
       {status: $status, versionCodes: [$version_code]}
       + (if $status == "inProgress" then {userFraction: ($fraction | tonumber)} else {} end)
-      + (if $notes != "" then {releaseNotes: [{language: $language, text: $notes[0:500]}]} else {} end)
+      + (if $notes != "" then {releaseNotes: [{language: $language, text: $notes}]} else {} end)
     ]
   }')
 
