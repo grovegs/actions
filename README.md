@@ -313,9 +313,10 @@ publish-nuget:
 
 ### Format Actions
 
-**format-dotnet** - Format C# code using dotnet format
+**format-dotnet** - Check or fix the format of C# code using dotnet format
 
-- Inputs: `project`
+- Inputs: `project`, `folders`, `write`
+- `folders` checks folders without a project file, such as `Assets/Project*` in a Unity project, which has no checked-in `.csproj`. It covers spacing, line endings and encoding; code style and naming need a project file.
 
 **format-files** - Format YAML, JSON, Markdown, Shell scripts using Prettier
 
