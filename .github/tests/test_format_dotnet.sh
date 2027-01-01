@@ -46,6 +46,12 @@ expect accepted game 'Assets/Project'
 write_file game/Assets/Project/Encoding.cs "\357\273\277${GOOD}"
 expect rejected game 'Assets/Project'
 
+export WRITE=true
+expect accepted game 'Assets/Project*'
+export WRITE=false
+expect accepted game 'Assets/Project*'
+expect rejected game 'Assets/ThirdParty'
+
 if [ "${FAILURES}" -gt 0 ]; then
   echo "${FAILURES} checks failed"
   exit 1
