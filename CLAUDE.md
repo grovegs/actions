@@ -484,7 +484,6 @@ echo "${#ITEMS[@]}"
 
 ```bash
 RESULT=$(command)
-RESULT=$(command) # older style, but works
 ```
 
 ##### ✅ Parameter expansion - SAFE to use
