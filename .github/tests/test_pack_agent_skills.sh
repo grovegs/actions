@@ -105,7 +105,7 @@ pack_godot full skills || fail "packing the Godot addon with a reference failed"
 modified_files | grep -q -F "grovegames-x/details.md" || fail "the Godot reference is not in modified-files"
 
 for folder in "com.grovegames.x/Skills~" "GroveGames.X/skills"; do
-  if [ "$(cd "${WORK}/full/${folder}/grovegames-x" && echo *)" != "SKILL.md details.md" ]; then
+  if [ "$(find "${WORK}/full/${folder}/grovegames-x" -type f -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" != "SKILL.md details.md " ]; then
     fail "${folder} does not hold SKILL.md and its reference alone"
   fi
 done
