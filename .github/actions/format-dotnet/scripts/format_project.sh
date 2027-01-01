@@ -11,6 +11,55 @@ if [ ! -d "${PROJECT_DIR}" ]; then
   exit 1
 fi
 
+MODE_ARGS=(--verify-no-changes)
+if [ "${WRITE:-false}" = "true" ]; then
+  # bash 3.2 cannot expand an empty array under set -u, so this is an option that changes nothing.
+  MODE_ARGS=(--verbosity minimal)
+fi
+
+if [ -n "${FORMAT_FOLDERS:-}" ]; then
+  FOLDERS=()
+
+  # The patterns are split and expanded inside the project on purpose.
+  pushd "${PROJECT_DIR}" > /dev/null
+  # shellcheck disable=SC2086
+  for folder in ${FORMAT_FOLDERS}; do
+    if [ -d "${folder}" ]; then
+      FOLDERS+=("${folder%/}")
+    fi
+  done
+  popd > /dev/null
+
+  if [ "${#FOLDERS[@]}" -eq 0 ]; then
+    echo "::error::No folder in '${PROJECT_DIR}' matches '${FORMAT_FOLDERS}'"
+    exit 1
+  fi
+
+  echo "::notice::Formatting folders: ${FOLDERS[*]}"
+
+  # Every folder is its own workspace, so the rest of the project, such as a Unity Library, is never read.
+  FAILED=false
+  for folder in "${FOLDERS[@]}"; do
+    STATUS=0
+    dotnet format whitespace "${PROJECT_DIR}/${folder}" --folder "${MODE_ARGS[@]}" || STATUS=$?
+
+    if [ "${STATUS}" -eq 2 ]; then
+      FAILED=true
+    elif [ "${STATUS}" -ne 0 ]; then
+      echo "::error::dotnet format could not run on '${PROJECT_DIR}/${folder}'"
+      exit 1
+    fi
+  done
+
+  if [ "${FAILED}" = true ]; then
+    echo "::error::Code formatting issues found. To fix them, run dotnet format whitespace <folder> --folder for each folder above in '${PROJECT_DIR}'"
+    exit 1
+  fi
+
+  echo "::notice::Folder formatting finished successfully"
+  exit 0
+fi
+
 if [[ "${PROJECT_DIR}" == "." ]]; then
   FILE_NAME="$(basename "$(pwd)")"
 else
@@ -37,9 +86,9 @@ fi
 
 echo "::notice::Formatting ${FILE_TYPE}: ${TARGET_FILE}"
 
-if ! dotnet format --verify-no-changes "${TARGET_FILE}"; then
+if ! dotnet format "${TARGET_FILE}" "${MODE_ARGS[@]}"; then
   echo "::warning::Code formatting issues found in ${TARGET_FILE}"
   exit 1
 fi
 
-echo "::notice::${FILE_TYPE^} formatting verified successfully"
+echo "::notice::Formatting ${FILE_TYPE} finished successfully"
