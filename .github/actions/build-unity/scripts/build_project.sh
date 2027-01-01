@@ -7,7 +7,7 @@ if [ -z "${PLATFORM:-}" ]; then
 fi
 
 case "${PLATFORM}" in
-  "Android"|"iOS")
+  "Android" | "iOS")
     echo "::notice::Building for platform: ${PLATFORM}"
     ;;
   *)

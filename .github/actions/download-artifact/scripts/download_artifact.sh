@@ -32,8 +32,8 @@ fi
 parse_artifact_name() {
   local meta_file="$1"
 
-  if command -v jq &>/dev/null; then
-    jq -r '.artifact_name // empty' "${meta_file}" 2>/dev/null || true
+  if command -v jq &> /dev/null; then
+    jq -r '.artifact_name // empty' "${meta_file}" 2> /dev/null || true
   else
     { grep -o '"artifact_name"[[:space:]]*:[[:space:]]*"[^"]*"' "${meta_file}" || true; } | sed 's/.*: *"\([^"]*\)".*/\1/'
   fi
@@ -42,8 +42,8 @@ parse_artifact_name() {
 parse_file_paths() {
   local meta_file="$1"
 
-  if command -v jq &>/dev/null; then
-    jq -r '.files[]? // empty' "${meta_file}" 2>/dev/null
+  if command -v jq &> /dev/null; then
+    jq -r '.files[]? // empty' "${meta_file}" 2> /dev/null
   else
     sed -n '/"files":/,/]/p' "${meta_file}" | grep -o '"[^"]*"' | grep -v '"files"' | sed 's/"//g'
   fi
@@ -56,7 +56,7 @@ find_metadata_files() {
     if [ -n "${candidate}" ] && [ "$(parse_artifact_name "${candidate}")" = "$(basename "${candidate}" .meta)" ]; then
       echo "${candidate}"
     fi
-  done < <(find "${DOWNLOAD_DIR}" -maxdepth 2 -name "*.meta" -type f 2>/dev/null || true)
+  done < <(find "${DOWNLOAD_DIR}" -maxdepth 2 -name "*.meta" -type f 2> /dev/null || true)
 }
 
 if [ -n "${DESTINATION_PATH}" ]; then
@@ -141,9 +141,9 @@ while IFS= read -r METADATA_FILE; do
   rm -f "${METADATA_FILE}"
 
   if [ -d "${ARTIFACT_DIR}" ]; then
-    find "${ARTIFACT_DIR}" -type d -empty -delete 2>/dev/null || true
+    find "${ARTIFACT_DIR}" -type d -empty -delete 2> /dev/null || true
 
-    if [ -z "$(ls -A "${ARTIFACT_DIR}" 2>/dev/null)" ]; then
+    if [ -z "$(ls -A "${ARTIFACT_DIR}" 2> /dev/null)" ]; then
       rm -rf "${ARTIFACT_DIR}"
       echo "  Cleaned up artifact directory: ${ARTIFACT_DIR}"
     else
@@ -155,7 +155,7 @@ while IFS= read -r METADATA_FILE; do
 done <<< "${METADATA_FILES}"
 
 if [ -d "${DOWNLOAD_DIR}" ]; then
-  if [ -z "$(ls -A "${DOWNLOAD_DIR}" 2>/dev/null)" ]; then
+  if [ -z "$(ls -A "${DOWNLOAD_DIR}" 2> /dev/null)" ]; then
     rm -rf "${DOWNLOAD_DIR}"
     echo "::notice::Cleaned up download directory: ${DOWNLOAD_DIR}"
   else

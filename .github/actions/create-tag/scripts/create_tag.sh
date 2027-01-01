@@ -13,7 +13,7 @@ fi
 
 TAG_NAME="v${RELEASE_VERSION}"
 
-if git rev-parse -q --verify "refs/tags/${TAG_NAME}" >/dev/null || git ls-remote --exit-code --tags origin "refs/tags/${TAG_NAME}" >/dev/null 2>&1; then
+if git rev-parse -q --verify "refs/tags/${TAG_NAME}" > /dev/null || git ls-remote --exit-code --tags origin "refs/tags/${TAG_NAME}" > /dev/null 2>&1; then
   echo "::error::Tag ${TAG_NAME} already exists"
   exit 1
 fi

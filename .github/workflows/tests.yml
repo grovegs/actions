@@ -551,6 +551,10 @@ jobs:
               shell: bash
               run: bash .github/tests/test_pack_agent_skills.sh
 
+            - name: 🧪 Test Files Format
+              shell: bash
+              run: bash .github/tests/test_format_files.sh
+
             - name: 🧪 Test Unity Editor Paths
               shell: bash
               run: bash .github/tests/test_setup_unity_paths.sh

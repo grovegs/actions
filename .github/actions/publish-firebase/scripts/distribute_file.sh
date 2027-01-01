@@ -47,7 +47,7 @@ fi
 
 SERVICE_ACCOUNT="unknown"
 if command -v jq > /dev/null 2>&1; then
-  SERVICE_ACCOUNT=$(jq -r '.client_email // "unknown"' "${CREDENTIALS_FILE}" 2>/dev/null || echo "unknown")
+  SERVICE_ACCOUNT=$(jq -r '.client_email // "unknown"' "${CREDENTIALS_FILE}" 2> /dev/null || echo "unknown")
   echo "::notice::Using service account: ${SERVICE_ACCOUNT}"
 fi
 
@@ -83,7 +83,7 @@ if [ -n "${TESTER_GROUPS:-}" ]; then
   )
 fi
 
-FILE_SIZE=$(stat -f%z "${FILE}" 2>/dev/null || stat -c%s "${FILE}" 2>/dev/null || echo "0")
+FILE_SIZE=$(stat -f%z "${FILE}" 2> /dev/null || stat -c%s "${FILE}" 2> /dev/null || echo "0")
 FILE_SIZE_MB=$((FILE_SIZE / 1048576))
 echo "::notice::File size: ${FILE_SIZE_MB} MB"
 echo "::notice::Executing Firebase distribution command"
@@ -109,15 +109,15 @@ while [ ${ATTEMPT} -le ${MAX_RETRIES} ]; do
 
   cat "${OUTPUT_FILE}"
 
-  if grep -q "added testers/groups successfully" "${OUTPUT_FILE}" 2>/dev/null || \
-     grep -q "✔.*distribut.*successfully" "${OUTPUT_FILE}" 2>/dev/null; then
+  if grep -q "added testers/groups successfully" "${OUTPUT_FILE}" 2> /dev/null \
+    || grep -q "✔.*distribut.*successfully" "${OUTPUT_FILE}" 2> /dev/null; then
     echo "::notice::✓ Firebase distribution succeeded"
     FIREBASE_SUCCESS=true
     rm -f "${OUTPUT_FILE}"
     break
   fi
 
-  if grep -q "HTTP Error: 404" "${OUTPUT_FILE}" 2>/dev/null; then
+  if grep -q "HTTP Error: 404" "${OUTPUT_FILE}" 2> /dev/null; then
     if [ ${ATTEMPT} -lt ${MAX_RETRIES} ]; then
       echo "::warning::Release not yet available (404), will retry"
       ATTEMPT=$((ATTEMPT + 1))
@@ -126,7 +126,7 @@ while [ ${ATTEMPT} -le ${MAX_RETRIES} ]; do
     fi
   fi
 
-  if grep -q "HTTP Error: 403" "${OUTPUT_FILE}" 2>/dev/null; then
+  if grep -q "HTTP Error: 403" "${OUTPUT_FILE}" 2> /dev/null; then
     echo "::error::Permission denied (403 Forbidden)"
     echo "::notice::The service account '${SERVICE_ACCOUNT}' needs the following role:"
     echo "::notice::  - Firebase App Distribution Admin (roles/firebaseappdistro.admin)"
@@ -141,7 +141,7 @@ while [ ${ATTEMPT} -le ${MAX_RETRIES} ]; do
     break
   fi
 
-  if grep -qi "error:" "${OUTPUT_FILE}" 2>/dev/null; then
+  if grep -qi "error:" "${OUTPUT_FILE}" 2> /dev/null; then
     echo "::warning::Firebase returned an error"
     ATTEMPT=$((ATTEMPT + 1))
     rm -f "${OUTPUT_FILE}"

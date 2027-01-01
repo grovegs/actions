@@ -484,7 +484,7 @@ echo "${#ITEMS[@]}"
 
 ```bash
 RESULT=$(command)
-RESULT=`command`  # older style, but works
+RESULT=$(command) # older style, but works
 ```
 
 ##### ✅ Parameter expansion - SAFE to use
@@ -494,7 +494,7 @@ ${VAR:-default}
 ${VAR#pattern}
 ${VAR%pattern}
 ${VAR/pattern/replacement}
-${VAR/#pattern/replacement}  # Replace at beginning
+${VAR/#pattern/replacement} # Replace at beginning
 ```
 
 ##### ✅ Process substitution - SAFE to use
@@ -631,7 +631,7 @@ done
 FILE_SIZE=$(stat -c%s "${FILE}")
 
 # ✅ CORRECT - Cross-platform
-FILE_SIZE=$(stat -f%z "${FILE}" 2>/dev/null || stat -c%s "${FILE}" 2>/dev/null || echo "unknown")
+FILE_SIZE=$(stat -f%z "${FILE}" 2> /dev/null || stat -c%s "${FILE}" 2> /dev/null || echo "unknown")
 ```
 
 #### Date Commands

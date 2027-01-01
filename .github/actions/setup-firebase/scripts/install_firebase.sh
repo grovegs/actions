@@ -19,7 +19,7 @@ check_firebase_installed() {
 get_installed_version() {
   if check_firebase_installed; then
     local version_line
-    version_line=$(firebase --version 2>/dev/null | head -1 || echo "")
+    version_line=$(firebase --version 2> /dev/null | head -1 || echo "")
 
     if [ -n "${version_line}" ]; then
       echo "${version_line}" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || echo ""
