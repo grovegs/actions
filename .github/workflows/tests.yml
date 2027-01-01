@@ -567,6 +567,10 @@ jobs:
               shell: bash
               run: bash .github/tests/test_publish_github.sh
 
+            - name: 🧪 Test Google Play Release
+              shell: bash
+              run: bash .github/tests/test_publish_googleplay.sh
+
             - name: 🧪 Test .NET iOS Build
               shell: bash
               run: bash .github/tests/test_build_dotnet_ios.sh
