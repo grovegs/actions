@@ -222,7 +222,7 @@ jobs:
 
     test-xcode-setup:
         name: Test Xcode Setup
-        runs-on: macos-latest
+        runs-on: xcode-27
         steps:
             - name: 📂 Checkout Code
               uses: actions/checkout@v7
@@ -230,7 +230,7 @@ jobs:
             - name: 🍎 Setup Xcode
               uses: ./.github/actions/setup-xcode
               with:
-                  xcode-version: "26.2"
+                  xcode-version: "27.3"
 
     test-firebase-setup:
         name: Test Firebase Setup

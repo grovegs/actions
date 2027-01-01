@@ -133,7 +133,7 @@ jobs:
       - name: Setup Xcode
         uses: grovegs/actions/.github/actions/setup-xcode@v1
         with:
-          xcode-version: "26.2"
+          xcode-version: "27.3"
 
       - name: Setup Godot
         uses: grovegs/actions/.github/actions/setup-godot@v1
