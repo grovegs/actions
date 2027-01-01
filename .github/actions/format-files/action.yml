@@ -1,5 +1,5 @@
 name: Format Files
-description: Checks the format of various file types using Prettier including YAML, JSON, Markdown, CSS, HTML, JavaScript, TypeScript, and Shell scripts.
+description: Checks or fixes the format of various file types using Prettier including YAML, JSON, Markdown, CSS, HTML, JavaScript, TypeScript, and Shell scripts.
 
 inputs:
     files:
@@ -9,6 +9,10 @@ inputs:
         description: Path to ignore file for excluding files from the check
         required: false
         default: ""
+    write:
+        description: Set to true to fix the files instead of checking them
+        required: false
+        default: "false"
 
 runs:
     using: composite
@@ -18,6 +22,7 @@ runs:
           env:
               FILES_PATTERN: ${{ inputs.files }}
               IGNORE_PATH: ${{ inputs.ignore-path }}
+              WRITE: ${{ inputs.write }}
           run: |
               chmod +x "${{ github.action_path }}/scripts/format_files.sh"
               "${{ github.action_path }}/scripts/format_files.sh"

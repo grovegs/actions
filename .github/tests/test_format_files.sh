@@ -44,3 +44,9 @@ printf '{"a":\n' > broken.json
 check 1 "A file that cannot be read fails" "broken.json"
 
 check 1 "An empty pattern fails" ""
+
+export WRITE=true
+check 0 "Writing fixes an unformatted file" "bad.json"
+check 1 "Writing fails on a file that cannot be read" "broken.json"
+export WRITE=false
+check 0 "The fixed file passes" "bad.json"
