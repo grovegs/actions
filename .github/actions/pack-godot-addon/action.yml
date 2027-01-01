@@ -20,7 +20,7 @@ inputs:
         required: false
         default: ""
     skills:
-        description: Path to the folder of agent skills to include. Each skill is its SKILL.md followed by its godot.md when there is one
+        description: Path to the folder of agent skills to include. Each skill is its SKILL.md followed by its godot.md when there is one, with the other Markdown files of its folder beside it
         required: false
         default: ""
 

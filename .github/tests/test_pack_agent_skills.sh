@@ -98,6 +98,25 @@ if grep -q -F "Unity rule." "${WORK}/full/${GODOT_SKILL}"; then
   fail "unity.md leaked into the Godot skill"
 fi
 
+printf '# Details\n' > "${WORK}/full/skills/grovegames-x/details.md"
+pack_unity full skills || fail "packing the Unity package with a reference failed"
+modified_files | grep -q -F "grovegames-x/details.md" || fail "the Unity reference is not in modified-files"
+pack_godot full skills || fail "packing the Godot addon with a reference failed"
+modified_files | grep -q -F "grovegames-x/details.md" || fail "the Godot reference is not in modified-files"
+
+for folder in "com.grovegames.x/Skills~" "GroveGames.X/skills"; do
+  if [ "$(find "${WORK}/full/${folder}/grovegames-x" -type f -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" != "SKILL.md details.md " ]; then
+    fail "${folder} does not hold SKILL.md and its reference alone"
+  fi
+done
+
+rm "${WORK}/full/skills/grovegames-x/details.md"
+pack_unity full skills || fail "packing the Unity package without the reference failed"
+
+if [ -e "${WORK}/full/com.grovegames.x/Skills~/grovegames-x/details.md" ]; then
+  fail "a reference that is gone from the source stayed in the Unity package"
+fi
+
 make_repo none
 pack_unity none "" || fail "packing the Unity package without skills failed"
 pack_godot none "" || fail "packing the Godot addon without skills failed"

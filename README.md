@@ -335,14 +335,14 @@ publish-nuget:
 - Inputs: `addon`, `version`, `filename`, `readme`, `license`, `skills`
 - Outputs: `package`, `modified-files`
 - `readme` and `license` are copied into the addon.
-- `skills` is a folder of agent skills, one folder per skill. Each is written to `skills/<name>/SKILL.md` in the addon as its `SKILL.md` followed by its `godot.md`, when there is one, with a `.gdignore` beside them.
+- `skills` is a folder of agent skills, one folder per skill. Each is written to `skills/<name>/SKILL.md` in the addon as its `SKILL.md` followed by its `godot.md`, when there is one, with a `.gdignore` beside them. The other Markdown files of the skill are copied as they are, so `SKILL.md` can link to them.
 
 **pack-unity-package** - Package Unity packages as tarballs
 
 - Inputs: `package`, `version`, `filename`, `readme`, `license`, `skills`
 - Outputs: `package`, `modified-files`
 - `readme` and `license` are copied into the package, and a `.meta` is created for each when it is missing.
-- `skills` is a folder of agent skills, one folder per skill. Each is written to `Skills~/<name>/SKILL.md` in the package as its `SKILL.md` followed by its `unity.md`, when there is one. A package writes its rules once and keeps only what differs per engine in `unity.md` and `godot.md`.
+- `skills` is a folder of agent skills, one folder per skill. Each is written to `Skills~/<name>/SKILL.md` in the package as its `SKILL.md` followed by its `unity.md`, when there is one. The other Markdown files of the skill are copied as they are, so `SKILL.md` can link to them. A package writes its rules once and keeps only what differs per engine in `unity.md` and `godot.md`.
 
 ### Publish Actions
 
