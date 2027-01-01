@@ -65,6 +65,7 @@ if [ ! -f "${PROJECT_FILE}" ]; then
   exit 1
 fi
 
+COMMAND=build
 BUILD_ARGS=(
   --nologo
   --configuration "${CONFIGURATION}"
@@ -82,8 +83,10 @@ fi
 if [ "${PLATFORM:-}" = "iOS" ]; then
   APP_DIR="${RUNNER_TEMP}/builds/ios/app"
   rm -rf "${APP_DIR}"
+  # Only publishing makes an app with Native AOT. Building ignores PublishAot without a word.
+  COMMAND=publish
   # Signed afterwards, because the SDK looks for the profile and certificate among those of the user.
-  BUILD_ARGS+=(--runtime ios-arm64 --output "${APP_DIR}" -p:EnableCodeSigning=false)
+  BUILD_ARGS+=(--runtime ios-arm64 "-p:OutputPath=${APP_DIR}/" -p:EnableCodeSigning=false)
 elif [ "${PLATFORM:-}" = "Android" ]; then
   BUILD_DIR="${RUNNER_TEMP}/builds/android"
   APP_DIR="${BUILD_DIR}/app"
@@ -121,7 +124,7 @@ fi
   fi
 } >&2
 
-if ! dotnet build "${BUILD_ARGS[@]}"; then
+if ! dotnet "${COMMAND}" "${BUILD_ARGS[@]}"; then
   echo "::endgroup::"
   echo "::error::Build failed"
   exit 1

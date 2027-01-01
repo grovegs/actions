@@ -25,10 +25,12 @@ cat > "${WORK}/bin/dotnet" << 'EOF'
 #!/usr/bin/env bash
 echo "$*" > "${TEST_APP}.arguments"
 while [ $# -gt 0 ]; do
-  if [ "$1" = "--output" ]; then
-    mkdir -p "$2"
-    cp -R "${TEST_APP}" "$2"
-  fi
+  case "$1" in
+    -p:OutputPath=*)
+      mkdir -p "${1#*=}"
+      cp -R "${TEST_APP}" "${1#*=}"
+      ;;
+  esac
   shift
 done
 EOF
@@ -124,7 +126,7 @@ expect_rejected listed foreign "is for com.example.game"
 expect_rejected listed expired "profile has expired"
 expect_rejected other exact "does not list the certificate"
 
-grep -q -- '--runtime ios-arm64 .*-p:EnableCodeSigning=false' "${TEST_APP}.arguments" || fail "The build got the wrong arguments"
+grep -q -- '^publish .*--runtime ios-arm64 .*-p:EnableCodeSigning=false' "${TEST_APP}.arguments" || fail "The build got the wrong arguments"
 
 rm -f "${TEST_APP}.arguments"
 if PLATFORM=iOS FILENAME=Test bash "${SCRIPT}" > /dev/null 2>&1; then
@@ -136,7 +138,8 @@ fi
 [ ! -e "${TEST_APP}.arguments" ] || fail "Built before checking the inputs"
 
 bash "${SCRIPT}" > /dev/null 2>&1 || fail "Did not build without a platform"
-if grep -q -- '--runtime\|--output\|EnableCodeSigning' "${TEST_APP}.arguments"; then
+grep -q '^build ' "${TEST_APP}.arguments" || fail "A build without a platform did more than build"
+if grep -q -- '--runtime\|OutputPath\|EnableCodeSigning' "${TEST_APP}.arguments"; then
   fail "A build without a platform got arguments for iOS"
 fi
 
