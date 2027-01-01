@@ -46,6 +46,21 @@ expect accepted game 'Assets/Project'
 write_file game/Assets/Project/Encoding.cs "\357\273\277${GOOD}"
 expect rejected game 'Assets/Project'
 
+expect_list() {
+  local expected="$1" list="$2" result=accepted
+  (cd "${WORK}" && PROJECT_DIR="${list}" FORMAT_FOLDERS="Assets/Project" bash "${SCRIPT}" > /dev/null 2>&1) || result=rejected
+  if [ "${result}" != "${expected}" ]; then
+    echo "Expected ${list} to be ${expected}"
+    FAILURES=$((FAILURES + 1))
+  fi
+}
+
+write_file good/.editorconfig "${CONFIG}"
+write_file good/Assets/Project/A.cs "${GOOD}"
+expect_list accepted '["good", "good"]'
+expect_list rejected '["game", "good"]'
+expect_list rejected '["good", "game"]'
+
 export WRITE=true
 expect accepted game 'Assets/Project*'
 export WRITE=false

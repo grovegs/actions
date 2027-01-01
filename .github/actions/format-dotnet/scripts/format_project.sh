@@ -6,6 +6,14 @@ if [ -z "${PROJECT_DIR:-}" ]; then
   exit 1
 fi
 
+if [[ "${PROJECT_DIR}" == "["* ]]; then
+  PROJECTS="$(jq -r '.[]' <<< "${PROJECT_DIR}")"
+  while IFS= read -r project; do
+    PROJECT_DIR="${project}" bash "$0" < /dev/null
+  done <<< "${PROJECTS}"
+  exit 0
+fi
+
 if [ ! -d "${PROJECT_DIR}" ]; then
   echo "::error::Project directory '${PROJECT_DIR}' does not exist"
   exit 1

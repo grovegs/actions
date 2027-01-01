@@ -3,7 +3,7 @@ description: Checks or fixes the format of a .NET project, or of the C# files in
 
 inputs:
     project:
-        description: The relative path to the .NET project directory containing csproj, sln, or slnx file. With folders, the directory they are in.
+        description: The relative path to the .NET project directory containing csproj, sln, or slnx file, or a JSON list of them. With folders, the directory they are in.
         required: true
     folders:
         description: Space-separated list of folders to check without a project file, such as Assets/Project*. Only spacing, line endings and encoding are checked, as the .editorconfig says
