@@ -1,10 +1,14 @@
 name: Format .NET
-description: Formats a .NET project.
+description: Checks the format of a .NET project, or of the C# files in a Unity project.
 
 inputs:
     project:
-        description: The relative path to the .NET project directory containing csproj, sln, or slnx file.
+        description: The relative path to the .NET project directory containing csproj, sln, or slnx file. With folders, the directory they are in.
         required: true
+    folders:
+        description: Space-separated list of folders to check without a project file, such as Assets/Project*. Only spacing, line endings and encoding are checked, as the .editorconfig says
+        required: false
+        default: ""
 
 runs:
     using: composite
@@ -13,6 +17,7 @@ runs:
           shell: bash
           env:
               PROJECT_DIR: ${{ inputs.project }}
+              FORMAT_FOLDERS: ${{ inputs.folders }}
           run: |
               chmod +x "${{ github.action_path }}/scripts/format_project.sh"
               "${{ github.action_path }}/scripts/format_project.sh"
