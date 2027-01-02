@@ -1,6 +1,6 @@
 # Actions
 
-GitHub Actions to build, test, sign and publish Unity, Godot and .NET projects.
+Build, test, sign and publish Unity, Godot and .NET projects with ready-made GitHub Actions.
 
 [![Tests](https://github.com/grovegs/actions/actions/workflows/tests.yml/badge.svg)](https://github.com/grovegs/actions/actions/workflows/tests.yml)
 [![Latest Release](https://img.shields.io/github/v/release/grovegs/actions)](https://github.com/grovegs/actions/releases/latest)
